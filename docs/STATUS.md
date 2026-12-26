@@ -50,7 +50,8 @@ fichero. Crudo en `docs/measurements/2026-12-26-chain-restore.txt`.
   comparación honesta con LMCache/vLLM/SGLang (`docs/COMPARISON.md`) y README
   con límites medidos.
 - Tras publicar (26-12): queda pendiente la prueba de compilación/ejecución por
-  una persona o máquina externa. Nombre, licencia, remoto público y tag
+  una persona o máquina externa — guionizada ya en `bash tools/external-check.sh`
+  (`docs/EXTERNAL-TEST.md`). Nombre, licencia, remoto público y tag
   `v0.1.0` inicial y `v0.1.1` actual: hechos.
 - La clave de identidad por argv/exe/entorno/GPU del motor queda fuera de este
   repo (la aporta el consumidor).

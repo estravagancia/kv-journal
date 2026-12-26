@@ -228,3 +228,17 @@ respaldo en `backup` (bare del USB). Fechas 2026.
   autoritativo) y su espejo en `QUE-APORTA.en.md` explican ahora el descarte
   conservador y que las fronteras de fallo están probadas; el gancho del
   README dice lo propio en inglés y enlaza los dos tests que lo demuestran.
+
+### Validación externa guionizada (26-12, a propuesta del revisor)
+
+- Añadidos `tools/external-check.sh` (clon limpio del repo público en un ref →
+  versiones de OS/compilador/CMake/git + SHA probado → configure/build/`ctest` →
+  install a prefijo de un solo uso → consumidor externo solo con encabezados
+  públicos y `find_package` → log único para compartir) y
+  `tools/external-consumer/` (store → append → close → reopen → descubrimiento →
+  lectura y merge de la cadena → verificación de bytes; imprime `EXTERNAL-OK`).
+- Añadido `docs/EXTERNAL-TEST.md` (ES + EN) y enlazado desde README; TODO y
+  STATUS apuntan ahora al comando único para cerrar el único pendiente.
+- Sondeo local del flujo completo (no sustituye el contraste externo): véase el
+  registro de la sesión; el script se prueba a sí mismo clonando de GitHub, así
+  que la primera pasada útil usa una ref que lo incluya (`main`).

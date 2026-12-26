@@ -74,7 +74,10 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
       QUE-APORTA (`docs/QUE-APORTA.en.md`).
 - [ ] Prueba de compilación/ejecución por una persona o máquina externa.
       (Hecho localmente en prefijo limpio + consumidor en `/tmp/opencode/kv-consumer`;
-      falta que lo haga alguien ajeno a este equipo.)
+      falta que lo haga alguien ajeno a este equipo.) Ya guionizado en un solo comando:
+      `bash tools/external-check.sh` (clon limpio del repo público → build → `ctest` →
+      install → consumidor externo `find_package` → store/append/cerrar/reabrir/verificar
+      bytes), con log único para compartir. Ver `docs/EXTERNAL-TEST.md`.
 
 ## Publicación (hecha 26-12 con permiso explícito del usuario)
 

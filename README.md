@@ -102,6 +102,10 @@ cmake --install build --prefix /path/to/prefix
 An installed consumer uses `find_package(kv_journal REQUIRED)` and links
 `kv_journal::kv_journal`.
 
+To verify the distributed package end-to-end on your own machine (clean clone → build →
+ctest → install → external consumer, with a shareable log): `bash tools/external-check.sh`
+— see `docs/EXTERNAL-TEST.md`.
+
 ## Platform
 
 The persistent disk cache requires **Linux**: on other platforms
@@ -127,6 +131,7 @@ folder (e.g. `fsync` returns `EINVAL`) is tolerated and reported
 - `docs/QUE-APORTA.md` — what it contributes, in plain Spanish for non-technical readers.
 - `docs/QUE-APORTA.en.md` — English translation of the same explanation (the Spanish original rules).
 - `docs/CHANGELOG.md` — dated development log.
+- `docs/EXTERNAL-TEST.md` — how to verify the published package on your own machine (one command).
 - `docs/measurements/2026-12-26-chain-restore.txt` — raw chain-restore numbers.
 
 ## Quick example
