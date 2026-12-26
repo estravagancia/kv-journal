@@ -9,7 +9,13 @@ set -euo pipefail
 
 REF="${1:-}"
 REPO="https://github.com/estravagancia/kv-journal.git"
-WORK="${KV_EXTERNAL_WORK:-${TMPDIR:-/tmp}/kv-external-check}"
+# KV_EXTERNAL_WORK is the BASE directory; the script only ever recreates its own dedicated
+# "kv-external-check" subdirectory inside it, never the base itself (no rm -rf on user paths).
+WORK_BASE="${KV_EXTERNAL_WORK:-${TMPDIR:-/tmp}}"
+case "$WORK_BASE" in
+    ""|"/"|"$HOME"|".") echo "KV_EXTERNAL_WORK must be a real base directory (not empty, '/', '.' or HOME): got '$WORK_BASE'" >&2; exit 1 ;;
+esac
+WORK="$WORK_BASE/kv-external-check"
 rm -rf "$WORK"
 mkdir -p "$WORK"
 LOG="$WORK/external-check.log"
@@ -28,8 +34,7 @@ LOG="$WORK/external-check.log"
         REF="$(git -C "$WORK/src" describe --tags --abbrev=0)"
         echo "no ref given: using latest tag $REF"
     fi
-    git -C "$WORK/src" checkout --quiet detached 2>/dev/null || true
-    git -C "$WORK/src" checkout --quiet "$REF"
+    git -C "$WORK/src" checkout --quiet --detach "$REF"
     echo "ref requested: $REF"
     echo "SHA tested: $(git -C "$WORK/src" rev-parse HEAD)"
 

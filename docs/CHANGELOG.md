@@ -242,3 +242,8 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 - Sondeo local del flujo completo (no sustituye el contraste externo): véase el
   registro de la sesión; el script se prueba a sí mismo clonando de GitHub, así
   que la primera pasada útil usa una ref que lo incluya (`main`).
+- Endurecimiento del script (semana de revisión externa): `KV_EXTERNAL_WORK` es
+  ahora una BASE y el único `rm -rf` es sobre su subdirectorio dedicado
+  `kv-external-check/`; se rechaza `/`, `.` y `$HOME`; y el checkout redundante
+  se sustituye por un único `checkout --detach "$REF"`. Sondeo: negativas y
+  pasada completa con ref por defecto (último tag) en verde.
