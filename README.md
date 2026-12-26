@@ -1,0 +1,136 @@
+# kv-journal
+
+Standalone seed of the KV conversation journal extracted from the
+`local/kvjournal-0236` branch of Strata (F0). It contains the session-file
+codec, journal/disk cache headers and their CPU-only tests.
+
+## Status
+
+Local development only for now: no remote, push or publication without an
+explicit decision.
+
+- F0 from the branch: target `kv_journal` without the engine or `generate.cpp`.
+- Public header `include/kv_journal/kv_journal.hpp` with kv-journal-owned types:
+  `Snapshot`, `KvLayer`, `Checkpoint`, `ImageKey`, `Identity`, `Status`.
+- First public operations: `write_snapshot`, `read_snapshot` (full validation)
+  and `merge_segments` (base + delta chain).
+- `DiskCache`: persistent disk cache with whole `store`, journal `append`
+  (delta segments), lookup (`best`, `find`), reclaim (`touch`, `erase`,
+  `clear`, `guard`/`unguard`) and compaction by a later whole write.
+- `kv_journal_consumer_test`: Strata-style consumer flow using only the public
+  API (two-stage persistent cache, delta appends until the compaction guard,
+  restore by merging the on-disk chain, restart, whole-write compaction).
+- `kv_journal_chain_test`: seeded-data chain test — 31 deltas + base = the
+  32-segment cap, refusal beyond it, full restore by merging every file, and
+  page-overlap semantics (later segment wins). No timings claimed on a shared
+  machine.
+- `DiskCache::Options::name_space`: isolates a cache under
+  `<root>/namespaces/<name>` (own lock, index and entries), so arms/consumers
+  sharing a parent directory do not discard each other's cache.
+- F2: namespaced caches, caller-supplied identity (`Identity` + `compatibility`)
+  and "not use is not delete" — an entry from another build is skipped and left
+  intact on disk for the build that wrote it (`kv_journal_keep_test`).
+- `tools/chain_cost.cpp` (`kv_journal_chain_cost`) measures chain restore:
+  seeded 4 MiB base, read+merge of 1..32 segment files. Raw output in
+  `docs/measurements/2026-12-26-chain-restore.txt` (32-file chain 1.61 ms vs
+  1.28 ms for one whole snapshot of the same final state; ~16 us per extra
+  segment; public API materializes buffers, so indicative only).
+- F4: an interrupted asynchronous transfer leaves a durable manifest and stage
+  files; the next persistent open validates them and commits a complete transfer
+  (journal delta or whole snapshot), while an incomplete one is discarded with a
+  log line (`kv_journal_recovery_test`). Byte-level resumption of a stage cut
+  mid-write is not possible without the in-RAM bytes and is not claimed.
+- Strata-upstream already runs this journal integrated (branch
+  `local/kvjournal-0236`); this repository is the standalone extraction and does
+  not need a Strata adapter.
+- The tests run on CPU without a GPU or model.
+
+## Measured limits
+
+Only one number is measured so far, and it is for this library on one machine
+(Ryzen 7 9800X3D, local disk), not for the Strata engine:
+
+- Chain restore (seeded 4 MiB base, 4 tokens per segment, 7 reps, median):
+  1 file 1.128 ms; 2 files 1.092 ms; 9 files 1.203 ms; 17 files 1.347 ms;
+  32 files 1.606 ms; one whole 128-token image 1.278 ms. The 32-file chain
+  costs +0.33 ms (~16 us per extra segment). The guard (32 segments including
+  the base, or half the base bytes) bounds this overhead.
+- Caveat: the public API materializes K/V buffers in `std::vector`; the engine
+  restore path is file-backed. No end-to-end TTFT/throughput benchmark with a
+  model or GPU has been run, so no claim is made about where this wins or loses
+  against engine-integrated caches.
+- Reproduce with `tools/run-bench.sh` (needs a clean window, no engine
+  resident); method and raw data in `docs/BENCHMARK.md` and
+  `docs/measurements/`. Comparison scope and non-goals: `docs/COMPARISON.md`.
+
+## Build, test and install
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
+ctest --test-dir build --output-on-failure
+cmake --install build --prefix /path/to/prefix
+```
+
+An installed consumer uses `find_package(kv_journal REQUIRED)` and links
+`kv_journal::kv_journal`.
+
+## Docs
+
+- `docs/ARCHITECTURE.md` — layers, licensing, journal/disk flow.
+- `docs/API.md` — public types and operations.
+- `docs/STATUS.md` — phases, tests, measurements, pending work.
+- `docs/BENCHMARK.md` — reproducible chain-restore benchmark.
+- `docs/COMPARISON.md` — honest comparison with LMCache/vLLM/SGLang.
+- `docs/PROVENANCE.md` — auditable provenance: what is ours and what is not.
+- `docs/QUE-APORTA.md` — what it contributes, in plain Spanish for non-technical readers.
+- `docs/CHANGELOG.md` — dated log of local development.
+- `docs/measurements/2026-12-26-chain-restore.txt` — raw chain-restore numbers.
+
+## Quick example
+
+```cpp
+#include "kv_journal/kv_journal.hpp"
+
+kv_journal::Snapshot snapshot;
+snapshot.live.ids = {1, 2, 3, 4};
+kv_journal::Identity identity{1, 1};
+std::string error;
+if (!kv_journal::write_snapshot("snapshot.bin", snapshot, identity, error)) {
+    // error has the reason
+}
+```
+
+A compilable example is in `examples/roundtrip.cpp`.
+
+## Build and test
+
+```bash
+cmake -S . -B build
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+```
+
+## Layout
+
+- `include/strata/...`: headers copied from the F0 target.
+- `src/conversation_file.cpp`: session-file codec.
+- `src/*_test.cpp`: CPU tests.
+
+## Credits, license and provenance
+
+- **Strata** (engine, server, utilities): [github.com/Niko1221/Strata](https://github.com/Niko1221/Strata),
+  MIT, © Niko1221 and the Strata contributors (`LICENSES/Strata-MIT.txt`).
+- **CacheKV base disk cache**: [kinoyu-ai/Strata-CacheKV-kinoyu](https://github.com/kinoyu-ai/Strata-CacheKV-kinoyu),
+  MIT (inherits Strata's); our work on top is the port with a local change and
+  the journal layer.
+- **Journal KV** (design, code and gates): original work of the author of the
+  Strata notes (`estravagancia`), no external provenance, per `CREDITOS.md` of
+  [strata-notas-rx9070xt](https://github.com/estravagancia/strata-notas-rx9070xt).
+  Detailed audit of what is ours and what is not: `docs/PROVENANCE.md`; plain
+  explanation of what it contributes: `docs/QUE-APORTA.md`.
+- Extraction branch: `local/kvjournal-0236` at `a3f930bf8` (Strata-upstream).
+  Extracted files remain under Strata's MIT; new material in this repo is
+  released under **MIT-0** (`LICENSE`). See `NOTICE.md` for full credits and
+  local modifications. No third-party code from other projects was added;
+  LMCache/vLLM/SGLang are cited as references only (`docs/COMPARISON.md`).

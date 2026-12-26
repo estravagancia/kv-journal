@@ -1,0 +1,145 @@
+# Changelog — kv-journal
+
+Solo local (sin remoto, sin commit). Fechas 2026.
+
+## 2026-12-26
+
+### Semilla del repositorio (F0)
+
+- Extracción del target F0 de `Strata-upstream` rama `local/kvjournal-0236`
+  (commit `a3f930bf8`) a `~/kv-journal`: `include/strata/`,
+  `src/conversation_file.cpp`, 7 tests CPU heredados, CMake independiente.
+- Licencias: `LICENSE` MIT-0 para material nuevo; `LICENSES/Strata-MIT.txt`
+  para lo extraído; `NOTICE.md` con procedencia.
+- `ctest`: 7/7.
+
+### API pública y DiskCache (F5 parcial)
+
+- `include/kv_journal/kv_journal.hpp`: tipos propios (`Token`, `ImageKey`,
+  `KvLayer`, `Checkpoint`, `Snapshot`, `Identity`, `Error`, `Status`) y
+  operaciones `write_snapshot`, `read_snapshot`, `merge_segments`; ejemplo
+  `examples/roundtrip.cpp`; test `kv_journal_api_test`. `ctest`: 8/8.
+- `DiskCache`: `open`/`close`, `store`, `append` (journal), `best`, `find`,
+  `segment_path`, `touch`, `erase`, `clear`, `guard`/`unguard`; compactación
+  mediante un `store` completo extendido. Test `kv_journal_disk_test`;
+  `ctest`: 9/9.
+- Fallos corregidos durante el desarrollo: `close()` era privado (se cierra
+  reiniciando el `Impl`); consulta `best` con imágenes vacías no emparejaba;
+  el presupuesto del delta superaba la mitad de la base; la consulta de prefijo
+  debe ser estrictamente más larga que lo cacheado; `optional` comparado con
+  `nullptr`.
+
+### Consumidor de prueba de flujo Strata
+
+- `src/kv_journal_consumer_test.cpp`: caché persistente de dos stages, base,
+  appends hasta la guarda de compactación, restauración leyendo y fusionando la
+  cadena en disco, reinicio y compactación por `store` completo.
+- Fallos corregidos: el delta de stage no se añadía a `stage_images`; mensaje
+  real de la guarda (`journal base entry cannot be extended`); tamaño de
+  `estimate` insuficiente para dos stages. `ctest`: 10/10.
+
+### Cadena máxima y solape (F3.1 funcional)
+
+- `src/kv_journal_chain_test.cpp`: 31 deltas + base = tope de 32 segmentos,
+  rechazo del 32.º delta sin cambiar estado, restauración y merge de los 32
+  ficheros con datos sembrados, y solape de página (gana el segmento posterior).
+- Fallos corregidos: el tope incluye la base (31 deltas, no 32); expectativa
+  del solape invertida (el delta nuevo re-cubre la página previa). `ctest`: 11/11.
+
+### Namespaces (F2 parcial)
+
+- `DiskCache::Options::name_space`: caché aislada en
+  `<root>/namespaces/<nombre>` con lock, índice y entradas propios; nombres
+  inválidos rechazados. Test `kv_journal_namespace_test` con dos brazos de
+  compatibilidad distinta sin descartarse mutuamente. `ctest`: 12/12.
+
+### Medida de coste de cadena (F3.1)
+
+- Sonda `tools/chain_cost.cpp` (`kv_journal_chain_cost`), ejecutada con
+  producción parada por el usuario (sin engine residente; comprobado con
+  `pgrep`; 56 GiB libres en `free`).
+- Resultado (base sembrada 4 MiB, mediana de 7): 1 fichero 1,128 ms; 2 →
+  1,092; 9 → 1,203; 17 → 1,347; 32 → 1,606; imagen entera equivalente 1,278 ms.
+- Crudo y caveat en `docs/measurements/2026-12-26-chain-restore.txt`.
+- `ctest`: 12/12.
+
+### «No usar ≠ eliminar» (F2 completado en la biblioteca)
+
+- `include/strata/core/conversation_disk.hpp::recover()`: las entradas de otra
+  compatibilidad ya no se borran; se omiten, se quedan en disco y su serial se
+  reserva desde el nombre del directorio para evitar colisiones.
+- Test `kv_journal_keep_test` (dos builds, entrada conservada y recuperable al
+  reabrir el build original). Fallo corregido: tipo de `std::max`.
+  `ctest`: 13/13.
+- `NOTICE.md` anota la modificación local sobre el fichero extraído.
+
+### F4 — recuperación tras caída de transferencias asíncronas
+
+- `conversation_disk_async.hpp`: antes de lanzar el worker se escribe de forma
+  durable `async-pending/manifest.bin` (`staging_manifest`, magic `KVJPMAN1`,
+  checksum, operación journal/whole, `base_serial`, `from_tokens`, `rows`,
+  identidad `{model,config}`, número de stages).
+- `conversation_disk.hpp`: `open()` persistente ya no borra `async-pending`;
+  `recover_staging()` valida el manifiesto y lee cada stage con
+  `session_file_read` (identidad, tamaño y payload completos), comprueba que los
+  stages coinciden en ids/imágenes/geometría/cvec, y compromete con el camino
+  normal (`store_journal` o `store`) con renombres atómicos. Un manifiesto
+  corrupto o un stage ausente/inválido se descarta con línea de log sin tocar
+  las entradas previas. `recover()` ignora `async-pending`.
+- Test `kv_journal_recovery_test` con procesos hijos y `_exit` (sin
+  destructores): delta journal completo → recuperado como cadena de 2 segmentos
+  y merge verificado; imagen completa de dos stages → recuperada y sustituye a
+  la entrada anterior; transferencia cortada en el stage 1 (`phase` de
+  `session_file_write`) → descartada y entrada previa intacta.
+- Caveat documentado: una transferencia cortada a mitad de un stage no se
+  reanuda byte a byte (los bytes estaban en RAM); se descarta con log.
+- `ctest`: 14/14.
+
+### Documentación y empaquetado
+
+- Documentos: `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/STATUS.md`,
+  `docs/CHANGELOG.md`.
+- CMake: versión 0.1.0, `cmake --install` (cabeceras, biblioteca, licencias y
+  paquete CMake `kv_journal` con `find_dependency(Threads)`).
+- Verificado con un consumidor externo en `/tmp/opencode/kv-consumer`:
+  `find_package(kv_journal REQUIRED)` + `kv_journal::kv_journal` compila y
+  ejecuta `roundtrip` (348 bytes, 4 tokens). `ctest`: 13/13.
+- Memoria persistente del proyecto sembrada en `.opencode/memory/`.
+- Modificaciones locales anotadas en `NOTICE.md`: `conversation_disk.hpp`
+  (skip-not-delete y recuperación de staging) y `conversation_disk_async.hpp`
+  (manifiesto durable).
+
+### Preparación de publicación (26-12)
+
+- Gate limpio: build Release desde cero en `/tmp/opencode/kv-clean-build-*`,
+  `ctest`: 14/14 en ~0,84 s.
+- `tools/run-bench.sh` + `docs/BENCHMARK.md`: benchmark reproducible de coste
+  de cadena (comprueba que no hay motor residente, compila el objetivo de la
+  sonda, guarda entorno y crudo).
+- `docs/COMPARISON.md`: comparación honesta con LMCache, vLLM APC y SGLang
+  HiCache, con fuentes fechadas y sin mediciones end-to-end propias.
+- README: sección «Measured limits».
+- Queda pendiente la prueba de compilación/ejecución por una persona o máquina
+  externa; nombre/licencia, remoto y primer commit siguen pausados.
+
+### Atribuciones (26-12)
+
+- `NOTICE.md` y README actualizados con las atribuciones de `CREDITOS.md` de
+  `strata-notas-rx9070xt`: Strata = MIT, © Niko1221 y contribuidores (URL);
+  Journal KV = obra original del autor de las notas (`estravagancia`), sin
+  procedencia externa; extracción desde `local/kvjournal-0236`
+  (`a3f930bf8`); sin código de LMCache/vLLM/SGLang.
+- `LICENSE` (MIT-0) nombra a `estravagancia and the kv-journal contributors`.
+
+### Auditoría de procedencia y explicación no técnica (26-12)
+
+- Revisado `CREDITOS.md` contra git (`~/Strata-upstream`): el journal no está en
+  Strata oficial (`v0.7.8`) ni en la base (`local/up14-base-0236`); los commits
+  del journal son todos de `estravagancia`; los ficheros standalone de este repo
+  no existen en Strata.
+- Corregida la atribución omitida: la capa base de disco es del fork de
+  **kinoyu-ai** (`CacheKV`, MIT); `NOTICE.md` y README ahora lo citan. El
+  journal (291+/20− en `conversation_disk.hpp`, 41+/14− en `conversation_file.cpp`,
+  etc.) es nuestro.
+- Añadidos `docs/PROVENANCE.md` (comandos y cifras re-auditables) y
+  `docs/QUE-APORTA.md` (explicación en claro para no técnicos, con lo que no es).

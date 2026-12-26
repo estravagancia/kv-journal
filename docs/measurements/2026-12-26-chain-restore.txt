@@ -1,0 +1,19 @@
+# 2026-12-26 — chain restore cost (kv-journal standalone, CPU)
+
+Command: cmake --build build -j$(nproc) && ./build/kv_journal_chain_cost
+State: production stopped by the user; no engine running; OpenCode service alive.
+Data: seeded snapshots, geometry 3, one KV layer, 8192 B per cell, base live.ple 4 MiB.
+Method: per row, median/min/max over 7 warm runs of (read_snapshot on each segment file + merge_segments).
+Caveat: public API materializes K/V buffers into vectors; the engine restore path is file-backed. Numbers are indicative for this library only.
+
+segments(snapshot_files)	tokens	median_ms	min_ms	max_ms
+1	4	1.128	1.115	2.626
+2	8	1.092	1.085	1.097
+3	12	1.105	1.100	1.119
+5	20	1.144	1.127	1.148
+9	36	1.203	1.195	1.221
+17	68	1.347	1.317	1.358
+32	128	1.606	1.586	1.715
+
+Reference: one whole snapshot with the final token count (same 7 reps):
+1	128	1.278	1.258	1.677

@@ -1,0 +1,60 @@
+# Estado — kv-journal
+
+Foto: 26-12-2026. Desarrollo **solo local**: sin remoto, sin push, sin commit
+hasta decisión explícita del usuario.
+
+## Fases
+
+| Fase | Estado | Qué hay |
+|------|--------|---------|
+| F0 extracción | hecha | target `kv_journal` independiente del motor (`src/conversation_file.cpp` + cabeceras extraídas), CMake propio, licencias separadas. |
+| F5 API pública | casi | `include/kv_journal/kv_journal.hpp` con tipos propios; `write_snapshot`, `read_snapshot`, `merge_segments` y `DiskCache` (store, append de journal, best/find, erase/clear/guard, compactación con store). |
+| F2 identidad/aislamiento | hecha (biblioteca) | `Options::name_space` aísla bajo `<root>/namespaces/<nombre>`; identidad aportada por el consumidor (`Identity` + `compatibility`); «no usar ≠ eliminar»: entradas de otra compatibilidad se omiten y se conservan en disco. |
+| F3.1 coste de cadena | hecha | test funcional (`kv_journal_chain_test`) y medida con producción parada (`docs/measurements/2026-12-26-chain-restore.txt`). |
+| F4 recuperación tras caída | hecha (con caveat) | manifiesto durable en `async-pending` antes de los stage; `recover_staging()` en el open persistente valida todos los stage y compromete el delta o la imagen completa; incompleta → se descarta con log. No reanuda byte a byte un stage cortado. |
+| Empaquetado | hecho | `cmake --install` instala cabeceras, `libkv_journal.a`, licencias y paquete CMake `kv_journal` (versión 0.1.0); consumidor externo verificado con `find_package`. |
+
+## Pruebas
+
+`cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc)
+&& ctest --test-dir build --output-on-failure` → **14/14** en CPU (~0,9 s), sin
+GPU ni modelo.
+
+- Originales: `kv_journal_api_test`, `kv_journal_disk_test`,
+  `kv_journal_consumer_test`, `kv_journal_chain_test`,
+  `kv_journal_namespace_test`, `kv_journal_keep_test`,
+  `kv_journal_recovery_test`.
+- Extraídas F0: `conversation_file_test`, `conversation_journal_test`,
+  `conversation_disk_test`, `conversation_disk_async_test`,
+  `conversation_persistent_test`, `conversation_tiers_test`,
+  `session_save_reclaim_test`.
+
+## Medida de coste (26-12, producción parada por el usuario)
+
+Sonda `kv_journal_chain_cost` (base sembrada 4 MiB, 7 repeticiones, mediana de
+leer cada segmento + `merge_segments`): 1 fichero 1,128 ms; 2 → 1,092 ms; 9 →
+1,203 ms; 17 → 1,347 ms; 32 → 1,606 ms; imagen entera de 128 tokens → 1,278 ms.
+La cadena completa cuesta +0,33 ms (~16 µs por segmento extra) y la guarda
+actual (mitad de la base o 32 segmentos) acota el sobrecoste. Caveat: la API
+pública materializa los buffers; el motor restaura con lectores respaldados por
+fichero. Crudo en `docs/measurements/2026-12-26-chain-restore.txt`.
+
+## Pendiente
+
+- Hecho 26-12: gate limpio (build nuevo `/tmp/opencode/kv-clean-build-*` →
+  14/14), benchmark reproducible (`tools/run-bench.sh`, `docs/BENCHMARK.md`),
+  comparación honesta con LMCache/vLLM/SGLang (`docs/COMPARISON.md`) y README
+  con límites medidos.
+- Revisión antes de publicar: prueba de compilación/ejecución por una persona o
+  máquina externa, nombre/licencia definitivos, remoto y primer commit.
+- La clave de identidad por argv/exe/entorno/GPU del motor queda fuera de este
+  repo (la aporta el consumidor).
+- Producción: `~/Strata-upstream` ya tiene el journal integrado en la rama
+  `local/kvjournal-0236`; este repo no necesita adaptador para Strata.
+
+## Procedencia y explicación en claro
+
+- `docs/PROVENANCE.md`: auditoría git de qué es nuestro (journal, API y tests
+  nuevos) y qué viene de terceros (Strata de Niko1221 y contribuidores; base
+  CacheKV de kinoyu-ai).
+- `docs/QUE-APORTA.md`: qué aporta explicado sin tecnicismos, y qué no es.

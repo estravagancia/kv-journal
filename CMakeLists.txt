@@ -1,0 +1,77 @@
+cmake_minimum_required(VERSION 3.20)
+project(kv_journal VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+include(GNUInstallDirs)
+
+add_library(kv_journal STATIC src/conversation_file.cpp src/kv_journal.cpp)
+target_include_directories(kv_journal PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+target_compile_features(kv_journal PUBLIC cxx_std_20)
+
+if(UNIX)
+  find_package(Threads REQUIRED)
+  target_link_libraries(kv_journal PUBLIC Threads::Threads)
+  enable_testing()
+
+  set(KV_JOURNAL_TESTS
+    kv_journal_api_test
+    kv_journal_disk_test
+    kv_journal_consumer_test
+    kv_journal_chain_test
+    kv_journal_namespace_test
+    kv_journal_keep_test
+    kv_journal_recovery_test
+    conversation_file_test
+    conversation_journal_test
+    conversation_disk_test
+    conversation_disk_async_test
+    conversation_persistent_test
+    conversation_tiers_test
+    session_save_reclaim_test
+  )
+
+  foreach(test_name IN LISTS KV_JOURNAL_TESTS)
+    add_executable(${test_name} src/${test_name}.cpp)
+    target_link_libraries(${test_name} PRIVATE kv_journal)
+    add_test(NAME ${test_name} COMMAND ${test_name})
+  endforeach()
+
+  add_executable(kv_journal_roundtrip examples/roundtrip.cpp)
+  target_link_libraries(kv_journal_roundtrip PRIVATE kv_journal)
+
+  add_executable(kv_journal_chain_cost tools/chain_cost.cpp)
+  target_link_libraries(kv_journal_chain_cost PRIVATE kv_journal)
+endif()
+
+# Install/package: headers, static library, licenses and CMake package files.
+install(TARGETS kv_journal EXPORT kv_journalTargets
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES LICENSE NOTICE.md LICENSES/Strata-MIT.txt
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/kv_journal)
+
+include(CMakePackageConfigHelpers)
+configure_package_config_file(
+  cmake/kv_journalConfig.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/kv_journalConfig.cmake
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kv_journal)
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/kv_journalConfigVersion.cmake
+  VERSION ${PROJECT_VERSION}
+  COMPATIBILITY SameMajorVersion)
+install(EXPORT kv_journalTargets
+  FILE kv_journalTargets.cmake
+  NAMESPACE kv_journal::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kv_journal)
+install(FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/kv_journalConfig.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/kv_journalConfigVersion.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kv_journal)

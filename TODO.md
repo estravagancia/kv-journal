@@ -1,0 +1,76 @@
+# TODO — kv-journal
+
+Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
+
+## Hecho
+
+- [x] Extraer el target F0 de `local/kvjournal-0236` (`a3f930bf8`) a repo propio.
+- [x] CMake independiente sin el motor ni `generate.cpp`.
+- [x] `ctest` CPU: 14/14 tests pasan sin GPU ni modelo.
+- [x] Licencias separadas: MIT-0 para material nuevo y MIT de Strata para lo extraído
+      (`LICENSE`, `NOTICE.md`, `LICENSES/Strata-MIT.txt`).
+- [x] `README.md` con estado, build y límites.
+
+## Próximo: F5 — API pública
+
+- [x] Definir tipos propios (`Token`, `ImageKey`, `KvLayer`, `Checkpoint`, `Snapshot`,
+      `Identity`, `Status`) sin exponer `strata::core::*` en la superficie pública.
+- [x] Exponer operaciones mínimas: crear/escribir y leer/validar (`write_snapshot`,
+      `read_snapshot`), restaurar/merge (`merge_segments`) y caché en disco
+      (`DiskCache`: `store`, `append`, `best`, `find`, `erase`, compactar con `store`).
+- [x] Consumidor de prueba del flujo Strata con la API pública (`kv_journal_consumer_test`,
+      solo CPU). No hace falta adaptador en Strata-upstream: allí el journal ya funciona
+      integrado desde `local/kvjournal-0236`.
+- [x] Tests nuevos de la API pública; los 7 tests actuales siguen en verde (14/14).
+- [x] Ejemplo compilable en `examples/roundtrip.cpp` y README.
+
+## Después
+
+- [x] F2 (biblioteca extraída): namespaces (`DiskCache::Options::name_space`,
+      `kv_journal_namespace_test`), identidad por contenido aportada por el consumidor
+      (`Identity` + `compatibility`), y «no usar ≠ eliminar»: una entrada de otra
+      compatibilidad se omite y se deja intacta en disco, reservando su serial para no
+      colisionar (`kv_journal_keep_test`). La clave por argv/exe/entorno/GPU del motor
+      queda fuera de la biblioteca.
+- [x] F3.1: funcional (`kv_journal_chain_test`) y medida con producción parada por el
+      usuario (`docs/measurements/2026-12-26-chain-restore.txt`, sonda
+      `tools/chain_cost.cpp`): base de 4 MiB, 7 repeticiones, mediana; 1 fichero 1,128 ms,
+      2 ficheros 1,092 ms, 9 ficheros 1,203 ms, 17 ficheros 1,347 ms, 32 ficheros
+      1,606 ms frente a 1,278 ms de una imagen entera con los mismos 128 tokens
+      (+0,33 ms, ~16 µs por segmento extra). La guarda actual (mitad de la base o 32
+      segmentos) acota el sobrecoste; caveat: la API pública materializa los buffers y el
+      motor restaura con lectores respaldados por fichero, así que el número es de la
+      biblioteca, no del motor.
+- [x] F4: recuperación tras caída de transferencias asíncronas (`staging_manifest` durable
+      antes de los stage; `recover_staging()` en el open persistente valida todos los stage
+      y compromete el delta journal o la imagen completa; si falta o falla un stage se
+      descarta con log sin tocar entradas previas). Test `kv_journal_recovery_test` con
+      `fork` + `_exit` (delta completo, imagen completa de dos stages, transferencia
+      incompleta). Caveat: una transferencia cortada a mitad de un stage no se reanuda
+      byte a byte (faltan los bytes en RAM); se descarta registrada.
+- [x] Empaquetado/instalación: CMake 0.1.0 con `cmake --install` (cabeceras,
+      `libkv_journal.a`, licencias y `kv_journalConfig.cmake`); consumidor externo
+      verificado con `find_package(kv_journal REQUIRED)` en `/tmp/opencode/kv-consumer`.
+
+## Respaldo antes de publicar
+
+- [x] Gate `ctest` completo y reproducible en limpio: build Release nuevo en
+      `/tmp/opencode/kv-clean-build-*` desde cero → **14/14** en ~0,84 s (26-12).
+- [x] Benchmark reproducible documentado: `tools/run-bench.sh` + `docs/BENCHMARK.md`
+      (mismo escenario sembrado, 7 reps, mediana/mín/máx, comprueba ventana sin motor
+      y guarda entorno + crudo en `docs/measurements/`).
+- [x] Comparación honesta con LMCache/vLLM/SGLang: `docs/COMPARISON.md`
+      (fuentes fechadas, tabla de diferencias, qué aporta y qué no, sin mediciones
+      end-to-end propias).
+- [x] README con límites medidos: sección «Measured limits» (solo coste de
+      restauración de la biblioteca; sin bandas de TTFT/throughput porque no se ha
+      medido con motor/GPU).
+- [ ] Prueba de compilación/ejecución por una persona o máquina externa.
+      (Hecho localmente en prefijo limpio + consumidor en `/tmp/opencode/kv-consumer`;
+      falta que lo haga alguien ajeno a este equipo.)
+
+## Publicación (pausada)
+
+- [ ] Elegir nombre y licencia definitivos del repo.
+- [ ] Crear remoto solo cuando el usuario lo pida.
+- [ ] Primer commit y tag inicial.

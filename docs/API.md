@@ -1,0 +1,111 @@
+# API pública — `kv_journal/kv_journal.hpp`
+
+Cabecera: `include/kv_journal/kv_journal.hpp`. Compilación C++20. Sin
+dependencias del motor ni de GPU. Estado: primera API estable en local
+(versión de paquete 0.1.0); puede cambiar hasta la primera publicación.
+
+## Tipos
+
+- `Token = int32_t`.
+- `ImageKey{int64_t start; uint64_t hash;}`: imagen anclada en una posición.
+- `KvLayer`: cabecera de una capa K/V (`format`, `cells`, `heads`, `head_dim`,
+  `page_size`, `pooled_rows`, `idx_dim`, `row_base`) y buffers `k`, `v`,
+  `k_scale`, `v_scale`, `pooled`. `row_base` es 0 en una imagen completa y la
+  fila base del delta en un segmento.
+- `Checkpoint`: `ids`, `imgs`, `gdn`, `ple`, `tails`, `dead`, `block_pos`,
+  `used`.
+- `Snapshot`: `geometry` (18 enteros), `layer_lo`, `layer_hi`, `live`
+  (checkpoint más reciente), `checkpoints`, `kv` (capas principales y luego la
+  de borrador), `cvec`, y `stage_images` (stages adicionales escritos como
+  ficheros aparte).
+- `Identity{model, config}`: identidad de contenido aportada por el
+  consumidor. Un fichero o entrada con otra identidad no se usa.
+- `Error{ none, invalid, storage, memory, io }` y `Status{error, published,
+  dir_flush_unsupported}`. `error_name(Error)` devuelve el nombre.
+
+## Funciones de fichero
+
+```cpp
+bool write_snapshot(const std::string& path, const Snapshot& snapshot,
+                    const Identity& identity, std::string& error,
+                    size_t* bytes = nullptr, Status* status = nullptr);
+bool read_snapshot(const std::string& path, const Identity& identity,
+                   Snapshot& out, std::string& error,
+                   size_t* bytes = nullptr, Status* status = nullptr);
+bool merge_segments(Snapshot& merged, std::vector<Snapshot> segments,
+                    std::string& error);
+```
+
+- `write_snapshot`: escritura atómica (temporal + flush + rename). En fallo
+  `out` no existe o el fichero anterior no se toca; si el fallo llega después
+  del rename, `Status::published` lo indica.
+- `read_snapshot`: valida formato, identidad y payload; solo sustituye `out` si
+  todo es correcto. Los hashes detectan corrupción accidental, no autentican:
+  restaura solo ficheros de confianza.
+- `merge_segments`: une una imagen base y sus deltas en una imagen completa;
+  exige la misma identidad/geometría, cadenas contiguas y `page_size ==
+  idx_block` (geometría del motor). Cualquier desajuste se rechaza con error;
+  no restaura datos incorrectos. Los segmentos posteriores mandan sobre las
+  filas solapadas.
+
+## Caché en disco: `DiskCache`
+
+```cpp
+struct Options {
+    uint64_t budget = 0;          // 0 o root vacío: caché deshabilitada
+    int64_t min_tokens = 0;
+    bool persistent = false;      // índice y entradas sobreviven al reinicio
+    uint64_t compatibility = 0;   // modelo/build/configuración del consumidor
+    uint64_t max_tokens = 1048576;
+    std::string name_space;       // aislamiento bajo <root>/namespaces/<nombre>
+};
+```
+
+- `open(root, options, error)`: requiere Linux; el directorio debe ser propio
+  sin escritura de grupo/otros y el lock es exclusivo por directorio. Devuelve
+  true sin hacer nada si `root` está vacío o `budget == 0`. Nombres de
+  namespace válidos: letras, dígitos, `.`, `_`, `-`; no `.` ni `..`.
+- `close()`, `is_open()`, `enabled()`, `wants(tokens)`, `bytes()`, `size()`.
+- `store(snapshot, identity, estimate, error, mirror = true)`: imagen completa
+  (un fichero por stage) con presupuesto `estimate`; si la caché es persistente
+  y la conversación ya está contenida, no reescribe. También es la ruta de
+  compactación: al escribir una conversación extendida se eliminan las
+  entradas antiguas cubiertas.
+- `append(base_serial, from_tokens, rows, delta, identity, estimate, error,
+  mirror = true)`: añade un delta por stage a la entrada `base_serial`.
+  `rows` lleva un par `(row_base, cells)` por stage. `from_tokens` debe ser la
+  longitud actual de la entrada; `rows[k].first` debe ser
+  `ceil(from_tokens/4)*4` o esa cantidad menos 4; los stages deben coincidir
+  en extensión. Rechaza si la cadena ya tiene 32 segmentos, si los deltas
+  superan la mitad de la base, si la reserva no cabe o si la entrada no es
+  extensible.
+- `best(ids, imgs, cvec) -> Match{serial, tokens, live}`: prefijo más largo
+  cacheado; `live` indica si viene del estado vivo o de un checkpoint.
+  Requiere que `ids` sea estrictamente más largo que el prefijo cacheado.
+- `find(serial) -> optional<Entry>`: metadatos, ids vivos, imágenes, si es
+  journal (`chain` no vacía), `chain` por stage con `(row_base, cells, bytes)`.
+- `segment_path(serial, stage, index)`: ruta del fichero del segmento
+  (`index 0` es la base). Vacía si el serial o el stage no existen.
+- `touch(serial)`, `erase(serial, reason)`, `clear()`, `guard(serial)`,
+  `unguard()`: LRU y protección frente a eviction.
+- Una entrada de otra `compatibility` no se indexa, pero **no se borra**: se
+  deja intacta en disco para el build que la escribió y se reserva su serial
+  para que las entradas nuevas no colisionen.
+
+## Ejemplo mínimo
+
+Ver `examples/roundtrip.cpp`:
+
+```cpp
+#include "kv_journal/kv_journal.hpp"
+
+kv_journal::Snapshot s;
+s.live.ids = {1, 2, 3, 4};
+s.live.gdn = {1, 2, 3, 4};
+kv_journal::Identity id{1, 1};
+std::string error;
+size_t bytes = 0;
+if (!kv_journal::write_snapshot("snapshot.bin", s, id, error, &bytes)) {
+    // error contiene el motivo
+}
+```
