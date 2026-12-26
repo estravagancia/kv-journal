@@ -12,8 +12,10 @@ recomputing it from scratch.
   "Measured limits").
 - Safe by default: integrity and identity checks (a saved state is only
   reused for the same model and configuration), nothing written by another
-  build is ever deleted, and an interrupted save is completed or discarded
-  cleanly on the next start.
+  build is ever deleted, and an interrupted save is completed, or discarded
+  whole rather than half-applied, on the next start — those failure boundaries
+  are exercised by fault-injection tests (`src/kv_journal_fault_test.cpp`,
+  `src/conversation_journal_test.cpp`).
 - What it is *not*: not an AI engine, not a GPU accelerator, and not a
   competitor to LMCache/vLLM/SGLang — honest comparison in
   `docs/COMPARISON.md`.

@@ -224,3 +224,7 @@ en `backup` (bare del USB). Fechas 2026.
   cadena anterior queda intacta» por la política real y testada: antes del
   rename, intacta; tras el rename con fsync de carpeta fallido, descarte
   completo fail-closed (nunca cadena mezclada); publicado/durable en v0.2.
+- Alineación bilingüe con lo anterior: el punto 4 de `QUE-APORTA.md` (ES
+  autoritativo) y su espejo en `QUE-APORTA.en.md` explican ahora el descarte
+  conservador y que las fronteras de fallo están probadas; el gancho del
+  README dice lo propio en inglés y enlaza los dos tests que lo demuestran.

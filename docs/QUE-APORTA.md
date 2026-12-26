@@ -59,7 +59,11 @@ Imagina que llevar la cuenta de una conversación larga es rellenar un cuaderno.
 4. **Sobrevivir a un cierre inesperado.** Si el programa muere mientras estaba
    guardando, al arrancar de nuevo se comprueba lo que quedó a medias: si la
    copia está completa se termina de publicar; si no, se descarta y se avisa,
-   sin estropear lo que ya estaba bien guardado.
+   sin estropear lo que ya estaba bien guardado. Y antes que mezclar mitad
+   nuevo y mitad viejo, prefiere descartar la entrada entera y volver a
+   calcularla: nunca una memoria a medias. Estos comportamientos no son solo
+   promesa: hay pruebas que obligan a fallar en cada momento clave del guardado
+   (al escribir el índice, al publicarlo y al sincronizar la carpeta).
 5. **Saber cuándo no fiarse.** Cada pieza lleva comprobaciones de integridad y
    de identidad (mismo modelo, misma configuración, mismos datos). Si algo no
    cuadra, no se usa.

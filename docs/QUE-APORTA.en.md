@@ -62,7 +62,11 @@ Keeping track of a long conversation is like filling in a notebook.
 4. **Surviving an unexpected shutdown.** If the program dies while saving, on
    the next start what was left half-way is checked: if the copy is complete
    it is finished and published; if not, it is discarded and reported,
-   without damaging what was already safely saved.
+   without damaging what was already safely saved. And rather than mixing
+   half-new with half-old, it prefers to drop the whole entry and recompute
+   it later: never a half-memory. These behaviors are not just a promise:
+   tests force a failure at each critical moment of saving (writing the
+   index, publishing it, syncing the folder).
 5. **Knowing when not to trust.** Every piece carries integrity and identity
    checks (same model, same configuration, same data). If anything does not
    match, it is not used.
