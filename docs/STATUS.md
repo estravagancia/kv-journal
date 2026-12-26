@@ -1,9 +1,10 @@
 # Estado — kv-journal
 
-Foto: 26-12-2026. Desarrollo **solo local**: sin remoto público; commits solo
-en este PC, con `backup` (bare en el USB) que puede ir por detrás de `main`:
-comprobar y empujar antes de publicar. Commit y push solo con permiso
-explícito del usuario.
+Foto: 26-12-2026. Publicado: `origin` =
+[github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal)
+(cuenta `estravagancia`, tag `v0.1.0`). Respaldo además en `backup` (bare en el
+USB), que puede ir por detrás: comprobar y empujar tras cada hito. Commit y push
+solo con permiso explícito del usuario.
 
 ## Fases
 
@@ -48,9 +49,9 @@ fichero. Crudo en `docs/measurements/2026-12-26-chain-restore.txt`.
   14/14), benchmark reproducible (`tools/run-bench.sh`, `docs/BENCHMARK.md`),
   comparación honesta con LMCache/vLLM/SGLang (`docs/COMPARISON.md`) y README
   con límites medidos.
-- Revisión antes de publicar: prueba de compilación/ejecución por una persona o
-  máquina externa, nombre/licencia definitivos, remoto público y tag inicial
-  (primer commit ya hecho).
+- Tras publicar (26-12): queda pendiente la prueba de compilación/ejecución por
+  una persona o máquina externa. Nombre, licencia, remoto público y tag
+  `v0.1.0`: hechos.
 - La clave de identidad por argv/exe/entorno/GPU del motor queda fuera de este
   repo (la aporta el consumidor).
 - Producción: el clon local `~/Strata-upstream` (solo este ordenador, rama no

@@ -55,7 +55,7 @@ Biblioteca C++20 standalone extraída de Strata (no es un servidor ni un motor):
 | Compresión / cuantización | Ninguna | LMCache tiene serde/CacheGen/compresión; HiCache tiene layouts y backends de almacenamiento |
 | Recuperación tras caída | Transferencias staged completas se recuperan al reabrir; un stage cortado a medias se descarta | Offload asíncrono y persistente; cada proyecto documenta su propia durabilidad |
 | Benchmarks publicados | Solo coste de restauración de la biblioteca (mediana 32 ficheros 1,606 ms vs imagen entera 1,278 ms en datos sembrados) | Benchmarks de TTFT/throughput con GPUs y modelos reales publicados por sus proyectos (p. ej. paper de LMCache, blog de HiCache) |
-| Madurez / adopción | Primera versión local, sin publicación, un solo equipo | Proyectos con adopción en producción y múltiples integraciones |
+| Madurez / adopción | Primera versión publicada (`v0.1.0`, 26-12-2026), un solo equipo | Proyectos con adopción en producción y múltiples integraciones |
 
 ## Qué aporta y qué no
 

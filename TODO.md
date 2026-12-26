@@ -75,9 +75,12 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
       (Hecho localmente en prefijo limpio + consumidor en `/tmp/opencode/kv-consumer`;
       falta que lo haga alguien ajeno a este equipo.)
 
-## Publicación (pausada)
+## Publicación (hecha 26-12 con permiso explícito del usuario)
 
-- [ ] Elegir nombre y licencia definitivos del repo.
-- [ ] Crear remoto público solo cuando el usuario lo pida.
+- [x] Nombre y licencia definitivos: `kv-journal`; dual estándar con `LICENSE` raíz
+      (MIT-0 lo nuevo, MIT de Strata lo extraído) y SPDX por fichero.
+- [x] Remoto público creado con `gh` como la cuenta `estravagancia` (no `-wq`):
+      github.com/estravagancia/kv-journal.
 - [x] Primer commit (`c1a2da3`) y commits locales posteriores de estado/gitignore/licencia.
-- [ ] Tag inicial.
+- [x] Tag inicial `v0.1.0` (anotado) empujado; `refs/tags/v0.1.0 → 4b9a373` verificado
+      con `ls-remote`.

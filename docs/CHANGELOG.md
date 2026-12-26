@@ -168,3 +168,14 @@ Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2
 - Añadido `LICENSE` raíz: resumen de las dos licencias (MIT-0 lo nuevo, MIT
   de Strata lo extraído); cada fichero fuente lleva ya su cabecera SPDX
   (verificado: 35/35 con cabecera, 23 `MIT` y 12 `MIT-0`).
+
+### Publicación (26-12)
+
+- Con permiso explícito del usuario («publica»): repo público creado con `gh`
+  como la cuenta `estravagancia` → https://github.com/estravagancia/kv-journal ;
+  `main` empujada (`4b9a373`) y tag anotado `v0.1.0` (objeto `af9209f` →
+  `4b9a373`). Verificado con `git ls-remote origin`.
+- Tropiezo de credenciales registrado: `git push` pelado usaba la cuenta
+  `estravagancia-wq` del `store` global (403, ambos usuarios son del usuario);
+  resuelto con config local `credential.https://github.com.helper` = `""` +
+  `!gh auth git-credential` (ADR-007 en la memoria).

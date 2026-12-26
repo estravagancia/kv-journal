@@ -5,8 +5,13 @@ sin rama publicada; journal KV). Estado, fases y
 medidas: `docs/STATUS.md`; arquitectura: `docs/ARCHITECTURE.md`; API: `docs/API.md`;
 changelog: `docs/CHANGELOG.md`. Tareas abiertas: `TODO.md`.
 
-- Git: **sin remoto público**. commit y `push` **solo con permiso explícito del usuario** en esa
-  conversación. Existe `backup`, un bare en el USB
+- Git: **remoto público `origin` = github.com/estravagancia/kv-journal** (creado
+  26-12-2026 con permiso explícito del usuario; tag `v0.1.0`). commit y `push` **solo
+  con permiso explícito del usuario** en esa conversación. El `store` de credenciales
+  global sirve la cuenta `estravagancia-wq` para github.com (403 en este repo): las
+  credenciales de `estravagancia` se resuelven con el helper local
+  `credential.https://github.com.helper` = `!gh auth git-credential`. Existe `backup`,
+  un bare en el USB
   (`/run/media/estravagancia/7A02FEBF240AAFB5/strata-git/capa-home/kv-journal.git`): empujar
   ahí, como en los otros repos, solo cuando él lo pida. La memoria (`.opencode/`) está excluida
   de `.gitignore`: no se versiona.

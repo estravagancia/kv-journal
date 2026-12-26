@@ -30,8 +30,9 @@ codec, journal/disk cache headers and their CPU-only tests.
 
 ## Status
 
-Local development only for now: no remote, push or publication without an
-explicit decision.
+Published: [github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal)
+(tag `v0.1.0`). Development stays local-first: commits and pushes happen only
+with the maintainer's explicit decision.
 
 - F0 from the branch: target `kv_journal` without the engine or `generate.cpp`.
 - Public header `include/kv_journal/kv_journal.hpp` with kv-journal-owned types:
