@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // CPU-only tests for the on-disk session format (include/strata/core/conversation_file.hpp).
 // Built with -DSTRATA_BUILD_CONVERSATION_TESTS=ON; no CUDA, no model.
 #include "strata/core/conversation_file.hpp"

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 // Strata-style consumer flow using only the public kv-journal API:
 // open a persistent cache, store a two-stage base, append journal deltas until the
 // compaction guard fires, restore and merge a chain from disk, survive a restart,

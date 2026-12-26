@@ -10,7 +10,7 @@ changelog: `docs/CHANGELOG.md`. Tareas abiertas: `TODO.md`.
   ahí, como en los otros repos, solo cuando él lo pida. La memoria (`.opencode/`) está excluida
   de `.gitignore`: no se versiona.
 - Licencias: extraído de Strata = MIT (`LICENSES/Strata-MIT.txt`); material nuevo =
-  MIT-0 (`LICENSE`); procedencia y cambios locales en `NOTICE.md`.
+  MIT-0 (`LICENSE-MIT-0`); procedencia y cambios locales en `NOTICE.md`.
 - Build/tests (CPU, sin GPU ni modelo):
   `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc) && ctest --test-dir build --output-on-failure`
 - La extracción base está en `~/Strata-upstream` rama `local/kvjournal-0236`;

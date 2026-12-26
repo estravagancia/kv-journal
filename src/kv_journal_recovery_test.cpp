@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 // F4 resumable recovery: an asynchronous transfer interrupted by process death leaves a
 // durable manifest + stage files; the next persistent open validates and commits a complete
 // transfer, and discards an incomplete one without touching previous entries.

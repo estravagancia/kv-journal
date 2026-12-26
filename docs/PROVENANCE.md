@@ -9,7 +9,7 @@ terceros. Comandos y salidas re-ejecutables en `~/Strata-upstream` (solo lectura
 | Pieza | Autoría | Dónde está en `kv-journal` |
 |---|---|---|
 | Strata (motor, servidor, utilidades; base de la caché de conversación, ficheros de sesión, geometría, etc.) | Niko1221 y contribuidores de Strata (MIT) | Base de `include/strata/` y `src/conversation_*` |
-| CacheKV (capa base de caché en disco, índice `STKVIX`, tests de disco persistentes) | kinoyu-ai, fork `Strata-CacheKV-kinoyu` (MIT, hereda la de Strata) | 299 líneas base de `conversation_disk.hpp`, 87 de `conversation_disk_index.hpp`, tests `conversation_disk/persistent/tiers` |
+| CacheKV (capa base de caché en disco, índice `STKVIX`, tests de disco persistentes) | kinoyu-ai, fork `Strata-CacheKV-kinoyu` (MIT, hereda la de Strata) | 299 líneas base de `conversation_disk.hpp`, 87 de `conversation_disk_index.hpp` (88 con la cabecera SPDX añadida en este repo), tests `conversation_disk/persistent/tiers` |
 | Porteo del disco asíncrono con el cambio «esperar en vez de saltar» | kinoyu-ai (base) + estravagancia (porte y ajuste) | `conversation_disk_async.hpp` |
 | **Journal KV** (diseño, cadena de segmentos, índice `STKVIX2`, restore multi-segmento, guardas, gates) | **estravagancia**, según `CREDITOS.md` y los commits de la rama | Añadidos sobre CacheKV en `conversation_disk.hpp` y `conversation_file.cpp`; tests `conversation_journal_test` |
 | **Este proyecto standalone** (API pública, `DiskCache` pública, tests nuevos, ejemplo, sonda, CMake, docs, F2 y F4 locales) | **estravagancia / este proyecto** (MIT-0 lo nuevo) | `include/kv_journal/`, `src/kv_journal*`, `examples/`, `tools/`, `cmake/`, docs y tests nuevos |
@@ -39,7 +39,8 @@ terceros. Comandos y salidas re-ejecutables en `~/Strata-upstream` (solo lectura
    `src/kv_journal.cpp`, los 7 `src/kv_journal_*_test.cpp`, `tools/chain_cost.cpp`,
    `tools/run-bench.sh`, `examples/roundtrip.cpp` y `docs/*` no existen en
    `a3f930bf8` (`git cat-file -e` → no existe).
-6. **Extracción fiel**: de los ficheros extraídos, 13 de 15 en `include/strata/` (más
+6. **Extracción fiel**: salvo la cabecera `SPDX-License-Identifier` añadida en
+   el árbol de trabajo, 13 de 15 en `include/strata/` (más
    `conversation_file.cpp` y los 7 tests heredados) son idénticos byte a byte a
    `a3f930bf8`; solo `conversation_disk.hpp` y `conversation_disk_async.hpp`
    llevan cambios locales de este proyecto (F2 «no usar ≠ eliminar» y F4
@@ -55,5 +56,5 @@ terceros. Comandos y salidas re-ejecutables en `~/Strata-upstream` (solo lectura
   externa.
 - La capa base de disco **sí** procede del fork de kinoyu-ai (`CacheKV`), como
   dice `CREDITOS.md`; por eso queda atribuida en `NOTICE.md` y aquí.
-- `LICENSE` (MIT-0) cubre el material nuevo de este proyecto; los ficheros
+- `LICENSE-MIT-0` (MIT-0) cubre el material nuevo de este proyecto; los ficheros
   extraídos llevan el aviso MIT de Strata (`LICENSES/Strata-MIT.txt`).

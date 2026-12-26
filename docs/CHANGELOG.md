@@ -1,6 +1,6 @@
 # Changelog — kv-journal
 
-Solo local (sin remoto, sin commit). Fechas 2026.
+Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2026.
 
 ## 2026-12-26
 
@@ -9,7 +9,7 @@ Solo local (sin remoto, sin commit). Fechas 2026.
 - Extracción del target F0 de `Strata-upstream` rama `local/kvjournal-0236`
   (commit `a3f930bf8`) a `~/kv-journal`: `include/strata/`,
   `src/conversation_file.cpp`, 7 tests CPU heredados, CMake independiente.
-- Licencias: `LICENSE` MIT-0 para material nuevo; `LICENSES/Strata-MIT.txt`
+- Licencias: `LICENSE-MIT-0` MIT-0 para material nuevo; `LICENSES/Strata-MIT.txt`
   para lo extraído; `NOTICE.md` con procedencia.
 - `ctest`: 7/7.
 
@@ -129,7 +129,7 @@ Solo local (sin remoto, sin commit). Fechas 2026.
   Journal KV = obra original del autor de las notas (`estravagancia`), sin
   procedencia externa; extracción desde `local/kvjournal-0236`
   (`a3f930bf8`); sin código de LMCache/vLLM/SGLang.
-- `LICENSE` (MIT-0) nombra a `estravagancia and the kv-journal contributors`.
+- `LICENSE-MIT-0` (MIT-0) nombra a `estravagancia and the kv-journal contributors`.
 
 ### Auditoría de procedencia y explicación no técnica (26-12)
 

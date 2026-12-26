@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Optional SAVE admission: free reconstructible host caches, never the live device state.
 #pragma once
 

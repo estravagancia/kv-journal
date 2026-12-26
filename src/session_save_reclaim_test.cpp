@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // CPU only: pressure is injected through telemetry, not by exhausting the host.
 #include "strata/core/session_save_reclaim.hpp"
 #include <cstdio>

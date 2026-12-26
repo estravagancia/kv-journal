@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 // Namespace isolation test: two consumers/arms with different build compatibility share a
 // parent cache directory, each under its own namespace.  Neither discards the other's
 // cache at open/restart, each keeps its own lock, and invalid namespace names are refused.

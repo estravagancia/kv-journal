@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // include/strata/artifact/model_family.hpp - which model family a GGUF holds, from its general.architecture.
 //
 // Strata was written for one model (Qwen3.8-Flash-Next, `qwen4exp`).  Qwen3.6-35B-A3B (`qwen35moe`) is a close

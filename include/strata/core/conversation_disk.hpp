@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 // Disposable by default; optional restart-persistent tier. Only matching metadata stays in RAM.
 #include "strata/core/conversation_cache.hpp"

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #include "strata/core/conversation_disk_async.hpp"
 #include <atomic>
 #include <cassert>

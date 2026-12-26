@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 // "Don't use" is not "delete": an entry written under another build compatibility is
 // skipped by a different build opening the same namespace, left intact on disk, and
 // still found when the original build reopens.  New entries never collide with a

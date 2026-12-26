@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #include "strata/core/conversation_disk.hpp"
 #include "strata/core/conversation_file.hpp"
 #include <cstdio>

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // CPU-only ownership and matching policy for --serve's parked conversations.
 // Token equality, image identity, and steering mode are all required for reuse.
 #pragma once

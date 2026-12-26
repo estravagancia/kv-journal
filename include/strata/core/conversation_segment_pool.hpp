@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 // STRATA_PARK_SEGPOOL_MIB (research, default off): a pre-touched arena for the host buffers of parked conversations.
 //

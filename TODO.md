@@ -8,7 +8,7 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
 - [x] CMake independiente sin el motor ni `generate.cpp`.
 - [x] `ctest` CPU: 14/14 tests pasan sin GPU ni modelo.
 - [x] Licencias separadas: MIT-0 para material nuevo y MIT de Strata para lo extraído
-      (`LICENSE`, `NOTICE.md`, `LICENSES/Strata-MIT.txt`).
+      (`LICENSE-MIT-0`, `NOTICE.md`, `LICENSES/Strata-MIT.txt`).
 - [x] `README.md` con estado, build y límites.
 
 ## Próximo: F5 — API pública
@@ -37,7 +37,7 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
       `tools/chain_cost.cpp`): base de 4 MiB, 7 repeticiones, mediana; 1 fichero 1,128 ms,
       2 ficheros 1,092 ms, 9 ficheros 1,203 ms, 17 ficheros 1,347 ms, 32 ficheros
       1,606 ms frente a 1,278 ms de una imagen entera con los mismos 128 tokens
-      (+0,33 ms, ~16 µs por segmento extra). La guarda actual (mitad de la base o 32
+      (+0,33 ms, ~11 µs por segmento extra frente a la imagen entera). La guarda actual (mitad de la base o 32
       segmentos) acota el sobrecoste; caveat: la API pública materializa los buffers y el
       motor restaura con lectores respaldados por fichero, así que el número es de la
       biblioteca, no del motor.
@@ -72,5 +72,6 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
 ## Publicación (pausada)
 
 - [ ] Elegir nombre y licencia definitivos del repo.
-- [ ] Crear remoto solo cuando el usuario lo pida.
-- [ ] Primer commit y tag inicial.
+- [ ] Crear remoto público solo cuando el usuario lo pida.
+- [x] Primer commit (`c1a2da3`, más dos de estado/gitignore).
+- [ ] Tag inicial.

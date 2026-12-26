@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #include "strata/core/conversation_file.hpp"
 
 #include <algorithm>

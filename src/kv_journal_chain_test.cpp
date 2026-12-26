@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 // Seeded-data chain test: maximum journal length, refusal of one segment beyond it,
 // full restore by merging every segment, and page-overlap semantics (later wins).
 // Pure CPU and deterministic; no timings claimed on a shared machine.

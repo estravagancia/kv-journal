@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT-0
 # Reproducible chain-restore benchmark for kv-journal.
 # Run on a clean window (no model engine resident); the script refuses otherwise.
 # Usage: tools/run-bench.sh [build-dir] [output-file]

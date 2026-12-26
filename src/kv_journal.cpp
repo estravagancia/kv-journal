@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #include "kv_journal/kv_journal.hpp"
 
 #include "strata/core/conversation_cache.hpp"

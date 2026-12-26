@@ -35,7 +35,7 @@ which records who made which piece.
 
 - New material original to this project — `include/kv_journal/`,
   `src/kv_journal*.cpp`, `examples/`, `tools/`, `cmake/`, new tests and docs —
-  is released under MIT-0; see `LICENSE`.
+  is released under MIT-0; see `LICENSE-MIT-0`.
 - Local modifications to the extracted files (within files that remain under
   Strata's MIT notice):
   - `include/strata/core/conversation_disk.hpp`: `recover()` skips entries from

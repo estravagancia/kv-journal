@@ -63,8 +63,9 @@ struct Options {
 
 - `open(root, options, error)`: requiere Linux; el directorio debe ser propio
   sin escritura de grupo/otros y el lock es exclusivo por directorio. Devuelve
-  true sin hacer nada si `root` está vacío o `budget == 0`. Nombres de
-  namespace válidos: letras, dígitos, `.`, `_`, `-`; no `.` ni `..`.
+  true sin hacer nada si `root` está vacío o `budget == 0` (con `root` vacío
+  el namespace se valida pero no se aplica: no se crea subdirectorio).
+  Nombres de namespace válidos: letras, dígitos, `.`, `_`, `-`; no `.` ni `..`.
 - `close()`, `is_open()`, `enabled()`, `wants(tokens)`, `bytes()`, `size()`.
 - `store(snapshot, identity, estimate, error, mirror = true)`: imagen completa
   (un fichero por stage) con presupuesto `estimate`; si la caché es persistente

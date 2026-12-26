@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 // Public API of the kv-journal core.
 //
 // The types in this header are owned by kv-journal: no Strata engine type is

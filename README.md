@@ -33,8 +33,8 @@ explicit decision.
 - `tools/chain_cost.cpp` (`kv_journal_chain_cost`) measures chain restore:
   seeded 4 MiB base, read+merge of 1..32 segment files. Raw output in
   `docs/measurements/2026-12-26-chain-restore.txt` (32-file chain 1.61 ms vs
-  1.28 ms for one whole snapshot of the same final state; ~16 us per extra
-  segment; public API materializes buffers, so indicative only).
+  1.28 ms for one whole snapshot of the same final state; ~11 us per extra
+  segment vs the whole image; public API materializes buffers, so indicative only).
 - F4: an interrupted asynchronous transfer leaves a durable manifest and stage
   files; the next persistent open validates them and commits a complete transfer
   (journal delta or whole snapshot), while an incomplete one is discarded with a
@@ -53,7 +53,7 @@ Only one number is measured so far, and it is for this library on one machine
 - Chain restore (seeded 4 MiB base, 4 tokens per segment, 7 reps, median):
   1 file 1.128 ms; 2 files 1.092 ms; 9 files 1.203 ms; 17 files 1.347 ms;
   32 files 1.606 ms; one whole 128-token image 1.278 ms. The 32-file chain
-  costs +0.33 ms (~16 us per extra segment). The guard (32 segments including
+  costs +0.33 ms (~11 us per extra segment vs the whole image). The guard (32 segments including
   the base, or half the base bytes) bounds this overhead.
 - Caveat: the public API materializes K/V buffers in `std::vector`; the engine
   restore path is file-backed. No end-to-end TTFT/throughput benchmark with a
@@ -103,14 +103,6 @@ if (!kv_journal::write_snapshot("snapshot.bin", snapshot, identity, error)) {
 
 A compilable example is in `examples/roundtrip.cpp`.
 
-## Build and test
-
-```bash
-cmake -S . -B build
-cmake --build build -j
-ctest --test-dir build --output-on-failure
-```
-
 ## Layout
 
 - `include/strata/...`: headers copied from the F0 target.
@@ -131,6 +123,6 @@ ctest --test-dir build --output-on-failure
   explanation of what it contributes: `docs/QUE-APORTA.md`.
 - Extraction branch: `local/kvjournal-0236` at `a3f930bf8` (Strata-upstream).
   Extracted files remain under Strata's MIT; new material in this repo is
-  released under **MIT-0** (`LICENSE`). See `NOTICE.md` for full credits and
+  released under **MIT-0** (`LICENSE-MIT-0`). See `NOTICE.md` for full credits and
   local modifications. No third-party code from other projects was added;
   LMCache/vLLM/SGLang are cited as references only (`docs/COMPARISON.md`).

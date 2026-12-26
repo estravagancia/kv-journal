@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 // Measures restore cost of the public API as the journal chain grows:
 // read_snapshot on every segment file + merge_segments, versus one whole snapshot
 // with the same final token count.  Seeded data, CPU only, no model.
