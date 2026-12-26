@@ -84,12 +84,20 @@ Imagina que llevar la cuenta de una conversación larga es rellenar un cuaderno.
 - **No es un formato estándar entre motores.** Está ligado a cómo Strata
   organiza su memoria.
 
-## Para quién puede ser útil
+## Para quién es, y para quién no
 
+- Para desarrolladores que quieran entender o reimplementar un mecanismo de
+  journal KV en disco con garantías de recuperación e integridad, y que valoren
+  un diseño con límites duros y pruebas de fallos.
 - Para quien ya usa o mantiene un motor en C++ y quiere una caché en disco
   pequeña, sin arrastrar un sistema entero en Python.
 - Para quien quiera estudiar o reutilizar la idea de “foto + hojas de cambios
   con tope y compactación”, aunque no use Strata.
+- **Y para quién no:** quien busque una dependencia lista para integrar en
+  producción con números de rendimiento reproducibles en su hardware. Este repo
+  no los ofrece y lo dice: la única medida publicada es de esta biblioteca en
+  una máquina (README «Measured limits», método en `docs/BENCHMARK.md`), y la
+  validación externa independiente sigue pendiente (`docs/EXTERNAL-TEST.md`).
 
 ## En qué parte es trabajo nuestro
 

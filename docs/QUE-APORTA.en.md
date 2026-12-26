@@ -87,12 +87,21 @@ Keeping track of a long conversation is like filling in a notebook.
 - **It is not a standard format between engines.** It is tied to how Strata
   organizes its memory.
 
-## Who it can be useful for
+## Who it is for, and who it is not for
 
+- For developers who want to understand or reimplement a disk-persisted KV
+  journal mechanism with recovery and integrity guarantees, and who value a
+  design with hard limits and fault tests.
 - For anyone who already uses or maintains a C++ engine and wants a small
   disk cache without dragging a whole Python system along.
 - For anyone who wants to study or reuse the idea of "a photo plus
   change-pages with a cap and compaction", even without using Strata.
+- **And who it is not for:** anyone looking for a drop-in production
+  dependency with reproducible performance numbers on their own hardware.
+  This repository does not offer them and says so: the only published
+  measurement is for this library on one machine (README "Measured limits",
+  method in `docs/BENCHMARK.md`), and independent external validation remains
+  an open item (`docs/EXTERNAL-TEST.md`).
 
 ## Which part is our work
 

@@ -18,7 +18,12 @@ recomputing it from scratch.
   `src/conversation_journal_test.cpp`).
 - What it is *not*: not an AI engine, not a GPU accelerator, and not a
   competitor to LMCache/vLLM/SGLang — honest comparison in
-  `docs/COMPARISON.md`.
+  `docs/COMPARISON.md`. Nor a drop-in production dependency with performance
+  reproducible on your hardware: the only measured numbers are for this
+  library on one machine (see "Measured limits"), and independent external
+  validation is still an open item (`docs/EXTERNAL-TEST.md`). For whom it
+  *is*: understand or reimplement a recoverable, integrity-checked KV journal
+  with hard limits and fault tests — full positioning in `docs/QUE-APORTA.en.md`.
 
 Plain-language explanation of what it contributes: in
 [English](docs/QUE-APORTA.en.md) or [Spanish](docs/QUE-APORTA.md).

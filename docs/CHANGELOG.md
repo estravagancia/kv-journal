@@ -262,3 +262,10 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   (`464483db`→`10693d1c`) queda sustituido y su contenido está incluido en el
   nuevo (no se pierde nada: solo se suman docs y la alineación). No se crea
   `v0.1.4`. Sin cambios de código en `include/` ni `src/`; suite re-ejecutada.
+- Posicionamiento integrado (formulación de k1, valorada exacta contra el repo):
+  sección renombrada «Para quién es, y para quién no» en `QUE-APORTA.md` (ES
+  autoritativo) con la línea de «para quién no» (dependencia lista para
+  producción con números reproducibles en tu hardware: no ofrecidos y apuntando
+  a Measured limits/BENCHMARK/EXTERNAL-TEST); espejo EN idéntico en secciones y
+  viñetas; README amplía su «What it is not» con lo propio y enlaza la
+  posición completa. Los dos bullets útiles previos se conservan.
