@@ -26,6 +26,7 @@ if(UNIX)
     kv_journal_namespace_test
     kv_journal_keep_test
     kv_journal_recovery_test
+    kv_journal_fault_test
     conversation_file_test
     conversation_journal_test
     conversation_disk_test

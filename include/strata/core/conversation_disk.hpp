@@ -353,7 +353,8 @@ public:
         int64_t extent = -1;
         for (size_t k = 0; k < stages; ++k) {
             const int64_t rb = rows[k].first, cells = rows[k].second;
-            if (cells <= 0 || rb < 0 || (rb != base_cells && rb != base_cells - journal_page) ||
+            if (cells <= 0 || rb < 0 || cells > INT64_MAX - rb ||   // the sums below must not overflow
+                (rb != base_cells && rb != base_cells - journal_page) ||
                 rb + cells < base_cells) { error = "journal delta rows do not continue the chain"; return false; }
             if (extent < 0) extent = rb + cells;
             else if (rb + cells != extent) { error = "journal stages disagree on the extent"; return false; }
@@ -617,6 +618,7 @@ private:
                 for(auto& cp:e.checkpoints)c.checkpoint(cp,max_tokens_);
                 if(v2) {
                     e.chain.resize(stages);
+                    int64_t chain_extent = -1;   // the writer ends every stage at the same extent: check it here too
                     for(size_t k=0;k<stages;++k) {
                         auto count=c.get();
                         if(count<1 || count>journal_max_segments)throw std::runtime_error("journal segment count");
@@ -636,6 +638,8 @@ private:
                         }
                         if(e.chain[k].back().row_base+e.chain[k].back().cells!=end)
                             throw std::runtime_error("journal chain extent");
+                        if(chain_extent<0) chain_extent=end;
+                        else if(end!=chain_extent) throw std::runtime_error("journal stages disagree on the extent");
                     }
                 }
                 if(c.at!=c.b.size())throw std::runtime_error("trailing disk index bytes");
