@@ -6,7 +6,7 @@ medidas: `docs/STATUS.md`; arquitectura: `docs/ARCHITECTURE.md`; API: `docs/API.
 changelog: `docs/CHANGELOG.md`. Tareas abiertas: `TODO.md`.
 
 - Git: **remoto público `origin` = github.com/estravagancia/kv-journal** (creado
-  26-12-2026 con permiso explícito del usuario; tag `v0.1.0`). commit y `push` **solo
+  26-12-2026 con permiso explícito del usuario; tags `v0.1.0` y `v0.1.1`). commit y `push` **solo
   con permiso explícito del usuario** en esa conversación. El `store` de credenciales
   global sirve la cuenta `estravagancia-wq` para github.com (403 en este repo): las
   credenciales de `estravagancia` se resuelven con el helper local

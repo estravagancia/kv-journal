@@ -2,7 +2,7 @@
 
 Foto: 26-12-2026. Publicado: `origin` =
 [github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal)
-(cuenta `estravagancia`, tag `v0.1.0`). Respaldo además en `backup` (bare en el
+(cuenta `estravagancia`; tags: `v0.1.0` inicial, `v0.1.1` actual). Respaldo además en `backup` (bare en el
 USB), que puede ir por detrás: comprobar y empujar tras cada hito. Commit y push
 solo con permiso explícito del usuario.
 
@@ -51,7 +51,7 @@ fichero. Crudo en `docs/measurements/2026-12-26-chain-restore.txt`.
   con límites medidos.
 - Tras publicar (26-12): queda pendiente la prueba de compilación/ejecución por
   una persona o máquina externa. Nombre, licencia, remoto público y tag
-  `v0.1.0`: hechos.
+  `v0.1.0` inicial y `v0.1.1` actual: hechos.
 - La clave de identidad por argv/exe/entorno/GPU del motor queda fuera de este
   repo (la aporta el consumidor).
 - Producción: el clon local `~/Strata-upstream` (solo este ordenador, rama no
