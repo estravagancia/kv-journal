@@ -20,13 +20,13 @@ solo con permiso explícito del usuario.
 ## Pruebas
 
 `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc)
-&& ctest --test-dir build --output-on-failure` → **14/14** en CPU (~0,9 s), sin
+&& ctest --test-dir build --output-on-failure` → **15/15** en CPU (~0,9 s), sin
 GPU ni modelo.
 
 - Originales: `kv_journal_api_test`, `kv_journal_disk_test`,
   `kv_journal_consumer_test`, `kv_journal_chain_test`,
   `kv_journal_namespace_test`, `kv_journal_keep_test`,
-  `kv_journal_recovery_test`.
+  `kv_journal_recovery_test`, `kv_journal_fault_test`.
 - Extraídas F0: `conversation_file_test`, `conversation_journal_test`,
   `conversation_disk_test`, `conversation_disk_async_test`,
   `conversation_persistent_test`, `conversation_tiers_test`,

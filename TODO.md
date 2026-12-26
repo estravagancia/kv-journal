@@ -84,3 +84,30 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
 - [x] Primer commit (`c1a2da3`) y commits locales posteriores de estado/gitignore/licencia.
 - [x] Tag inicial `v0.1.0` (anotado) empujado; `refs/tags/v0.1.0 → 4b9a373` verificado
       con `ls-remote`.
+
+## Endurecimiento del núcleo (26-12, tras auditoría externa)
+
+- [x] Guarda anti-overflow en `store_journal` (`cells <= INT64_MAX - rb`).
+- [x] `recover()` valida la extensión final común entre stages de una entrada v2.
+- [x] Unificar `EINVAL` de fsync de carpeta entre índice y Publisher; costuras de
+      inyección de fallos por paso en `disk_index::write`.
+- [x] `kv_journal_fault_test`: fronteras del commit del índice (fsync/rename/fsync de
+      carpeta), entrada medio-publicada descartada entera, índice artesanal con
+      extensiones encontradas rechazado. `ctest` 15/15.
+- [x] README sección «Platform» (Linux requisito de persistencia; endianness;
+      `dir_flush_unsupported`).
+
+### Backlog v0.2 (aceptado como dirección, sin fecha)
+
+- [ ] `disk_index::write` con estado publicado/durable como `Publisher::publish()`
+      (hoy: tras `EIO` de fsync de carpeta la entrada se descarta entera al reabrir
+      — fail-safe pero caro).
+- [ ] Cuarentena en lugar de `remove_all` para entradas con índice inválido.
+- [ ] Especificación independiente del formato STRSESS v1/v2 + lector de prueba que
+      no enle kv_journal (demostración dura de independencia binaria).
+- [ ] API de lectura por bloques/vistas (la ruta `stream_kv`+`pread` ya existe dentro;
+      hoy `read_snapshot`/`merge_segments` materializan en `std::vector`).
+- [ ] Especificación de identidad recomendada para el consumidor (modelo+pesos,
+      tokenizador, cuantización/geometría KV, formato del estado).
+- [ ] Publicar la serie de parches de extracción o la rama base para que
+      `docs/PROVENANCE.md` sea re-auditable desde fuera.

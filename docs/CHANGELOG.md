@@ -1,6 +1,7 @@
 # Changelog — kv-journal
 
-Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2026.
+Publicado: `origin` = github.com/estravagancia/kv-journal (tag `v0.1.0`); respaldo
+en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-26
 
@@ -179,3 +180,34 @@ Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2
   `estravagancia-wq` del `store` global (403, ambos usuarios son del usuario);
   resuelto con config local `credential.https://github.com.helper` = `""` +
   `!gh auth git-credential` (ADR-007 en la memoria).
+
+### Endurecimiento del núcleo (26-12, tras auditoría externa de código)
+
+- Auditoría externa de `kv_journal.cpp`, `conversation_file.cpp`,
+  `conversation_disk.hpp` y `conversation_disk_index.hpp` verificada línea a
+  línea contra el fuente. Aceptados e implementados cuatro puntos:
+- Guarda anti-desbordamiento en `store_journal` (`cells <= INT64_MAX - rb`
+  antes de las sumas de continuidad): un `cells` extremo dejaba la suma en
+  UB estricto, inalcanzable por presupuesto pero corregido por corrección ISO.
+- El lector `recover()` valida ahora que todas las cadenas de una entrada v2
+  terminan en la misma extensión («journal stages disagree on the extent»);
+  hasta ahora esa invariante solo la imponía el escritor.
+- `disk_index` unifica con el Publisher de ficheros: `fsync` de carpeta que
+  devuelve `EINVAL` se tolera y se documenta, no lanza; y hay costuras de
+  inyección de fallos por paso (`index_write`, `index_flush`, `index_rename`,
+  `index_dir_flush`), como `injected(fault, …)` del Publisher.
+- Test nuevo `kv_journal_fault_test` (15/15 en conjunto) cubre las fronteras
+  del commit del índice: fallo en el fsync del temporal o en el rename → el
+  índice viejo manda, sin temporales sueltos; `EINVAL` de carpeta → el commit
+  queda; `EIO` tras el rename → la entrada se descarta entera y el siguiente
+  `open` la ve fuera (nunca cadena mezclada); plus el índice v2 artesanal con
+  extensiones encontradas (rechazado) y su gemelo conforme (aceptado).
+- README: sección «Platform» — la persistencia requiere Linux (`open` falla
+  fuera con un error explícito; índice y recuperación bajo `#ifdef`),
+  little-endian IEEE-754 por `static_assert`, y la política de
+  `dir_flush_unsupported`. Fuera de Linux no se compila en este proyecto.
+- Registrado como límite conocido para v0.2 (no implementado ahora):
+  distinguir publicado/durable en `disk_index::write` como hace
+  `Publisher::publish()`; tras un `EIO` de fsync de carpeta el estado actual
+  es fail-safe (la entrada se descarta entera al reabrir), pero la
+  distinción evitaría ese descarte.

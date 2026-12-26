@@ -100,6 +100,20 @@ cmake --install build --prefix /path/to/prefix
 An installed consumer uses `find_package(kv_journal REQUIRED)` and links
 `kv_journal::kv_journal`.
 
+## Platform
+
+The persistent disk cache requires **Linux**: on other platforms
+`ConversationDiskCache::open()` fails with an explicit error, and the index
+read/write and recovery are compiled out (`#if defined(__linux__)` in
+`include/strata/core/conversation_disk_index.hpp`), so nothing persists.
+(Non-Linux builds are not exercised here — the CI of this project is Linux.)
+Session files are little-endian IEEE-754: `conversation_file.cpp` places
+`static_assert`s on `std::endian::native` and `std::numeric_limits` so a
+portable writer never silently mis-reads them. Publishing durability uses
+`fsync` + `rename` + directory `fsync`; a filesystem that cannot flush a
+folder (e.g. `fsync` returns `EINVAL`) is tolerated and reported
+(`dir_flush_unsupported`) rather than treated as data loss.
+
 ## Docs
 
 - `docs/ARCHITECTURE.md` — layers, licensing, journal/disk flow.
