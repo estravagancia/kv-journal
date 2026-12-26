@@ -51,8 +51,9 @@ fichero. Crudo en `docs/measurements/2026-12-26-chain-restore.txt`.
   con límites medidos.
 - Tras publicar (26-12): queda pendiente la prueba de compilación/ejecución por
   una persona o máquina externa — guionizada ya en `bash tools/external-check.sh`
-  (`docs/EXTERNAL-TEST.md`). Nombre, licencia, remoto público y tag
-  `v0.1.0`/`v0.1.1`/`v0.1.2` (cada hito se taggea al publicarse): hechos.
+  (`docs/EXTERNAL-TEST.md`). Nombre, licencia, remoto público y tag inicial
+  `v0.1.0`, más tags `v0.1.*` por hito (lista en la página de tags): hechos.
+  La versión del paquete CMake sigue al tag vigente (política registrada 26-12).
 - La clave de identidad por argv/exe/entorno/GPU del motor queda fuera de este
   repo (la aporta el consumidor).
 - Producción: el clon local `~/Strata-upstream` (solo este ordenador, rama no

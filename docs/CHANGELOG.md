@@ -247,3 +247,18 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   `kv-external-check/`; se rechaza `/`, `.` y `$HOME`; y el checkout redundante
   se sustituye por un único `checkout --detach "$REF"`. Sondeo: negativas y
   pasada completa con ref por defecto (último tag) en verde.
+- Tags creados por hito y no consignados en las entradas anteriores (histórico
+  auditable con `git tag -n`): `v0.1.2`→`308e8c2` (herramientas de validación
+  externa), `v0.1.3`→`10693d1c` (endurecimiento del script). Ninguno cambió la
+  biblioteca.
+- Alineación de la versión del paquete (26-12, auditoría de consistencia de
+  docs): `project(VERSION 0.1.0)` (fijada en ADR-005, anterior a la publicación)
+  quedaba por debajo de los tags; la política ahora registrada es que la versión
+  del paquete CMake sigue al tag vigente. Motivo:
+  `find_package(kv_journal 0.1.3)` tras ver el tag `v0.1.3` debería funcionar;
+  la alternativa (versión solo para el código de librería) rompe la convención
+  tag=paquete. Como `v0.1.3` apuntaba a un árbol con 0.1.0, se REDIRIGE el tag
+  (re-anotado) sobre un commit con `project(VERSION 0.1.3)`; su objeto previo
+  (`464483db`→`10693d1c`) queda sustituido y su contenido está incluido en el
+  nuevo (no se pierde nada: solo se suman docs y la alineación). No se crea
+  `v0.1.4`. Sin cambios de código en `include/` ni `src/`; suite re-ejecutada.
