@@ -4,7 +4,11 @@ Biblioteca independiente extraída de `Strata-upstream` (journal KV). Estado, fa
 medidas: `docs/STATUS.md`; arquitectura: `docs/ARCHITECTURE.md`; API: `docs/API.md`;
 changelog: `docs/CHANGELOG.md`. Tareas abiertas: `TODO.md`.
 
-- Desarrollo **solo local**: sin remoto, sin push ni commit sin permiso explícito.
+- Git: **sin remoto público**. commit y `push` **solo con permiso explícito del usuario** en esa
+  conversación. Existe `backup`, un bare en el USB
+  (`/run/media/estravagancia/7A02FEBF240AAFB5/strata-git/capa-home/kv-journal.git`): empujar
+  ahí, como en los otros repos, solo cuando él lo pida. La memoria (`.opencode/`) está excluida
+  de `.gitignore`: no se versiona.
 - Licencias: extraído de Strata = MIT (`LICENSES/Strata-MIT.txt`); material nuevo =
   MIT-0 (`LICENSE`); procedencia y cambios locales en `NOTICE.md`.
 - Build/tests (CPU, sin GPU ni modelo):
