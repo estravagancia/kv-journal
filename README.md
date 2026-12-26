@@ -124,7 +124,7 @@ folder (e.g. `fsync` returns `EINVAL`) is tolerated and reported
 - `docs/PROVENANCE.md` — auditable provenance: what is ours and what is not.
 - `docs/QUE-APORTA.md` — what it contributes, in plain Spanish for non-technical readers.
 - `docs/QUE-APORTA.en.md` — English translation of the same explanation (the Spanish original rules).
-- `docs/CHANGELOG.md` — dated log of local development.
+- `docs/CHANGELOG.md` — dated development log.
 - `docs/measurements/2026-12-26-chain-restore.txt` — raw chain-restore numbers.
 
 ## Quick example

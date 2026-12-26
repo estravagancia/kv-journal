@@ -1,6 +1,7 @@
 # TODO — kv-journal
 
-Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
+Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `backup`
+(USB). commit y `push`, solo con permiso explícito del usuario en esa conversación.
 
 ## Hecho
 
