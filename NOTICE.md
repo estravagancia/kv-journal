@@ -27,8 +27,9 @@ which records who made which piece.
   according to `CREDITOS.md`. In the notes tree it is carried as patches on top
   of Strata; its files remain under Strata's MIT license there.
 - The files under `include/strata/` and `src/conversation_file.cpp` were
-  extracted from `Strata-upstream` branch `local/kvjournal-0236`
-  (commit `a3f930bf8`), which includes both the Strata base and the Journal KV
+  extracted from the local-only `Strata-upstream` clone on this machine,
+  branch `local/kvjournal-0236` (commit `a3f930bf8`, not published), which
+  includes both the Strata base and the Journal KV
   work. They are covered by Strata's MIT License (`LICENSES/Strata-MIT.txt`).
 
 ## This repository

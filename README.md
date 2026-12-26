@@ -1,7 +1,31 @@
 # kv-journal
 
+**A memory notebook for local AI conversations.** A language model "thinks" a
+conversation into an internal state (the KV cache). This library saves that
+state to disk so that coming back to a conversation resumes it instead of
+recomputing it from scratch.
+
+- Instead of rewriting the whole state every turn, it keeps one full image and
+  appends small change-pages (a journal), with hard caps so reloading stays
+  cheap: measured on this library, restoring a full 32-part chain costs
+  +0.33 ms over reading one whole image (one machine, seeded data — see
+  "Measured limits").
+- Safe by default: integrity and identity checks (a saved state is only
+  reused for the same model and configuration), nothing written by another
+  build is ever deleted, and an interrupted save is completed or discarded
+  cleanly on the next start.
+- What it is *not*: not an AI engine, not a GPU accelerator, and not a
+  competitor to LMCache/vLLM/SGLang — honest comparison in
+  `docs/COMPARISON.md`.
+
+Plain-language explanation of what it contributes: in
+[English](docs/QUE-APORTA.en.md) or [Spanish](docs/QUE-APORTA.md).
+
+## What this repository is
+
 Standalone seed of the KV conversation journal extracted from the
-`local/kvjournal-0236` branch of Strata (F0). It contains the session-file
+`local/kvjournal-0236` branch of Strata (F0; local-only branch, not
+accessible from the internet). It contains the session-file
 codec, journal/disk cache headers and their CPU-only tests.
 
 ## Status
@@ -40,9 +64,9 @@ explicit decision.
   (journal delta or whole snapshot), while an incomplete one is discarded with a
   log line (`kv_journal_recovery_test`). Byte-level resumption of a stage cut
   mid-write is not possible without the in-RAM bytes and is not claimed.
-- Strata-upstream already runs this journal integrated (branch
-  `local/kvjournal-0236`); this repository is the standalone extraction and does
-  not need a Strata adapter.
+- The journal already runs integrated in the local-only `Strata-upstream` clone
+  on this machine (branch `local/kvjournal-0236`, not published); this
+  repository is the standalone extraction and does not need a Strata adapter.
 - The tests run on CPU without a GPU or model.
 
 ## Measured limits
@@ -84,6 +108,7 @@ An installed consumer uses `find_package(kv_journal REQUIRED)` and links
 - `docs/COMPARISON.md` — honest comparison with LMCache/vLLM/SGLang.
 - `docs/PROVENANCE.md` — auditable provenance: what is ours and what is not.
 - `docs/QUE-APORTA.md` — what it contributes, in plain Spanish for non-technical readers.
+- `docs/QUE-APORTA.en.md` — English translation of the same explanation (the Spanish original rules).
 - `docs/CHANGELOG.md` — dated log of local development.
 - `docs/measurements/2026-12-26-chain-restore.txt` — raw chain-restore numbers.
 
@@ -120,9 +145,13 @@ A compilable example is in `examples/roundtrip.cpp`.
   Strata notes (`estravagancia`), no external provenance, per `CREDITOS.md` of
   [strata-notas-rx9070xt](https://github.com/estravagancia/strata-notas-rx9070xt).
   Detailed audit of what is ours and what is not: `docs/PROVENANCE.md`; plain
-  explanation of what it contributes: `docs/QUE-APORTA.md`.
-- Extraction branch: `local/kvjournal-0236` at `a3f930bf8` (Strata-upstream).
+  explanation of what it contributes: `docs/QUE-APORTA.md`
+  ([English](docs/QUE-APORTA.en.md)).
+- Extraction branch: `local/kvjournal-0236` at `a3f930bf8` (local-only
+  `Strata-upstream` clone on this machine, not published).
   Extracted files remain under Strata's MIT; new material in this repo is
-  released under **MIT-0** (`LICENSE-MIT-0`). See `NOTICE.md` for full credits and
+  released under **MIT-0** (`LICENSE-MIT-0`). The root `LICENSE` summarizes
+  both licenses and every source file carries an `SPDX-License-Identifier`
+  header stating which one applies. See `NOTICE.md` for full credits and
   local modifications. No third-party code from other projects was added;
   LMCache/vLLM/SGLang are cited as references only (`docs/COMPARISON.md`).

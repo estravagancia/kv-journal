@@ -4,7 +4,8 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
 
 ## Hecho
 
-- [x] Extraer el target F0 de `local/kvjournal-0236` (`a3f930bf8`) a repo propio.
+- [x] Extraer el target F0 de `local/kvjournal-0236` (`a3f930bf8`, rama local,
+      no accesible desde internet) a repo propio.
 - [x] CMake independiente sin el motor ni `generate.cpp`.
 - [x] `ctest` CPU: 14/14 tests pasan sin GPU ni modelo.
 - [x] Licencias separadas: MIT-0 para material nuevo y MIT de Strata para lo extraído
@@ -19,8 +20,9 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
       `read_snapshot`), restaurar/merge (`merge_segments`) y caché en disco
       (`DiskCache`: `store`, `append`, `best`, `find`, `erase`, compactar con `store`).
 - [x] Consumidor de prueba del flujo Strata con la API pública (`kv_journal_consumer_test`,
-      solo CPU). No hace falta adaptador en Strata-upstream: allí el journal ya funciona
-      integrado desde `local/kvjournal-0236`.
+      solo CPU). No hace falta adaptador en Strata-upstream (clon local solo en
+      este ordenador, rama no publicada): allí el journal ya funciona integrado
+      desde `local/kvjournal-0236`.
 - [x] Tests nuevos de la API pública; los 7 tests actuales siguen en verde (14/14).
 - [x] Ejemplo compilable en `examples/roundtrip.cpp` y README.
 
@@ -65,6 +67,10 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
 - [x] README con límites medidos: sección «Measured limits» (solo coste de
       restauración de la biblioteca; sin bandas de TTFT/throughput porque no se ha
       medido con motor/GPU).
+- [x] Revisión pre-publicación de la documentación (26-12): sondas propias (ctest
+      re-ejecutado, citas vLLM contra doc viva, cifras cruzadas), correcciones de
+      exactitud, gancho al principio del README y traducción al inglés de
+      QUE-APORTA (`docs/QUE-APORTA.en.md`).
 - [ ] Prueba de compilación/ejecución por una persona o máquina externa.
       (Hecho localmente en prefijo limpio + consumidor en `/tmp/opencode/kv-consumer`;
       falta que lo haga alguien ajeno a este equipo.)
@@ -73,5 +79,5 @@ Desarrollo en local. Sin remoto, push ni publicación sin decisión explícita.
 
 - [ ] Elegir nombre y licencia definitivos del repo.
 - [ ] Crear remoto público solo cuando el usuario lo pida.
-- [x] Primer commit (`c1a2da3`, más dos de estado/gitignore).
+- [x] Primer commit (`c1a2da3`) y commits locales posteriores de estado/gitignore/licencia.
 - [ ] Tag inicial.

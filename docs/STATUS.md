@@ -1,8 +1,9 @@
 # Estado — kv-journal
 
-Foto: 26-12-2026. Desarrollo **solo local**: sin remoto público; 3 commits
-locales y `backup` (bare en el USB) sincronizado con `main`. Commit y push
-solo con permiso explícito del usuario.
+Foto: 26-12-2026. Desarrollo **solo local**: sin remoto público; commits solo
+en este PC, con `backup` (bare en el USB) que puede ir por detrás de `main`:
+comprobar y empujar antes de publicar. Commit y push solo con permiso
+explícito del usuario.
 
 ## Fases
 
@@ -52,12 +53,14 @@ fichero. Crudo en `docs/measurements/2026-12-26-chain-restore.txt`.
   (primer commit ya hecho).
 - La clave de identidad por argv/exe/entorno/GPU del motor queda fuera de este
   repo (la aporta el consumidor).
-- Producción: `~/Strata-upstream` ya tiene el journal integrado en la rama
-  `local/kvjournal-0236`; este repo no necesita adaptador para Strata.
+- Producción: el clon local `~/Strata-upstream` (solo este ordenador, rama no
+  publicada) ya tiene el journal integrado en `local/kvjournal-0236`; este repo
+  no necesita adaptador para Strata.
 
 ## Procedencia y explicación en claro
 
 - `docs/PROVENANCE.md`: auditoría git de qué es nuestro (journal, API y tests
   nuevos) y qué viene de terceros (Strata de Niko1221 y contribuidores; base
   CacheKV de kinoyu-ai).
-- `docs/QUE-APORTA.md`: qué aporta explicado sin tecnicismos, y qué no es.
+- `docs/QUE-APORTA.md`: qué aporta explicado sin tecnicismos, y qué no es
+  (traducción sujeta al original: `docs/QUE-APORTA.en.md`).

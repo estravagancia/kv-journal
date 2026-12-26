@@ -7,7 +7,8 @@ Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2
 ### Semilla del repositorio (F0)
 
 - Extracción del target F0 de `Strata-upstream` rama `local/kvjournal-0236`
-  (commit `a3f930bf8`) a `~/kv-journal`: `include/strata/`,
+  (commit `a3f930bf8`; rama local, no accesible desde internet) a
+  `~/kv-journal`: `include/strata/`,
   `src/conversation_file.cpp`, 7 tests CPU heredados, CMake independiente.
 - Licencias: `LICENSE-MIT-0` MIT-0 para material nuevo; `LICENSES/Strata-MIT.txt`
   para lo extraído; `NOTICE.md` con procedencia.
@@ -103,7 +104,7 @@ Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2
   paquete CMake `kv_journal` con `find_dependency(Threads)`).
 - Verificado con un consumidor externo en `/tmp/opencode/kv-consumer`:
   `find_package(kv_journal REQUIRED)` + `kv_journal::kv_journal` compila y
-  ejecuta `roundtrip` (348 bytes, 4 tokens). `ctest`: 13/13.
+  ejecuta `roundtrip` (348 bytes, 4 tokens).
 - Memoria persistente del proyecto sembrada en `.opencode/memory/`.
 - Modificaciones locales anotadas en `NOTICE.md`: `conversation_disk.hpp`
   (skip-not-delete y recuperación de staging) y `conversation_disk_async.hpp`
@@ -128,7 +129,8 @@ Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2
   `strata-notas-rx9070xt`: Strata = MIT, © Niko1221 y contribuidores (URL);
   Journal KV = obra original del autor de las notas (`estravagancia`), sin
   procedencia externa; extracción desde `local/kvjournal-0236`
-  (`a3f930bf8`); sin código de LMCache/vLLM/SGLang.
+  (`a3f930bf8`; rama local, no accesible desde internet); sin código de
+  LMCache/vLLM/SGLang.
 - `LICENSE-MIT-0` (MIT-0) nombra a `estravagancia and the kv-journal contributors`.
 
 ### Auditoría de procedencia y explicación no técnica (26-12)
@@ -143,3 +145,26 @@ Solo local (sin remoto público; commits locales y `backup` en el USB). Fechas 2
   etc.) es nuestro.
 - Añadidos `docs/PROVENANCE.md` (comandos y cifras re-auditables) y
   `docs/QUE-APORTA.md` (explicación en claro para no técnicos, con lo que no es).
+
+### Revisión pre-publicación (26-12)
+
+- Comprobación estricta de la documentación con sondas propias: build Release
+  nuevo en `/tmp/opencode/kv-review-build` → `ctest` 14/14 (0,80 s); hardware
+  citado verificado (`/proc/cpuinfo`: Ryzen 7 9800X3D); citas de la doc de
+  vLLM APC verificadas contra la página viva (26-12); las cifras de coste
+  cuadran en las 8 apariciones contra el crudo de `docs/measurements/`.
+- Corregidos: estado git obsoleto en `docs/STATUS.md` y `TODO.md` (la foto
+  decía 3 commits y backup sincronizado; se retira el conte para que no
+  caduque); quitada la cifra `ctest: 13/13` de la entrada «Documentación y
+  empaquetado» (contradecía el 14/14 de la entrada anterior y el orden real
+  no es verificable); «0,33 milésimas» → «0,33 milisegundos (≈11 µs por hoja
+  extra)» en QUE-APORTA.
+- Avisos «clon local solo de este PC / no accesible desde internet» en todas
+  las menciones a `Strata-upstream` y `local/kvjournal-0236`.
+- README: sección de gancho al principio («A memory notebook for local AI
+  conversations») con enlace a la explicación en claro y a COMPARISON.
+- Añadida `docs/QUE-APORTA.en.md` (traducción al inglés sujeta al original
+  en español), enlazada desde README y QUE-APORTA.
+- Añadido `LICENSE` raíz: resumen de las dos licencias (MIT-0 lo nuevo, MIT
+  de Strata lo extraído); cada fichero fuente lleva ya su cabecera SPDX
+  (verificado: 35/35 con cabecera, 23 `MIT` y 12 `MIT-0`).

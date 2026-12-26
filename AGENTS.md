@@ -1,6 +1,7 @@
 # kv-journal — entorno
 
-Biblioteca independiente extraída de `Strata-upstream` (journal KV). Estado, fases y
+Biblioteca independiente extraída de `Strata-upstream` (clon local solo de este PC,
+sin rama publicada; journal KV). Estado, fases y
 medidas: `docs/STATUS.md`; arquitectura: `docs/ARCHITECTURE.md`; API: `docs/API.md`;
 changelog: `docs/CHANGELOG.md`. Tareas abiertas: `TODO.md`.
 
@@ -13,7 +14,8 @@ changelog: `docs/CHANGELOG.md`. Tareas abiertas: `TODO.md`.
   MIT-0 (`LICENSE-MIT-0`); procedencia y cambios locales en `NOTICE.md`.
 - Build/tests (CPU, sin GPU ni modelo):
   `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc) && ctest --test-dir build --output-on-failure`
-- La extracción base está en `~/Strata-upstream` rama `local/kvjournal-0236`;
+- La extracción base está en `~/Strata-upstream` rama `local/kvjournal-0236`:
+  clon local **solo en este ordenador**, sin remoto público ni rama publicada.
   `Strata-upstream` ya tiene el journal funcionando integrado (no hace falta adaptador).
 - Memoria propia: `.opencode/memory/` (grep-first; índice en `contexto-index.md`;
   skill local `memoria-workflow`).

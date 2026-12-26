@@ -1,5 +1,8 @@
 # Qué aporta kv-journal, explicado sin tecnicismos
 
+> English version: [QUE-APORTA.en.md](QUE-APORTA.en.md). El original en
+> español es el texto autoritativo; la traducción lo sigue sección por sección.
+
 ## En una frase
 
 Es una **libreta de memoria para conversaciones de una inteligencia
@@ -47,7 +50,8 @@ Imagina que llevar la cuenta de una conversación larga es rellenar un cuaderno.
 2. **Crecer poco a poco.** En vez de reescribir todo cada turno, solo se añade
    lo nuevo, con un límite claro. En la prueba de esta biblioteca, recomponer
    32 trozos costó 1,606 ms frente a 1,278 ms de leer una imagen entera: el
-   sobrecoste es de unas 0,33 milésimas, y por eso hay tope.
+   sobrecoste es de unos 0,33 milisegundos (≈11 microsegundos por hoja
+   extra), y por eso hay tope.
 3. **No romper lo de otros.** Si dos versiones distintas del programa comparten
    la misma carpeta, cada una ignora las notas de la otra **sin borrarlas**.
    Antes se borraban; ahora se conservan para cuando vuelva la versión que las

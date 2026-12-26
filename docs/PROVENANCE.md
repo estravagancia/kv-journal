@@ -2,7 +2,10 @@
 
 Fuente de atribuciones: `~/strata-notas-rx9070xt/CREDITOS.md`. Esta ficha
 comprueba con git qué parte de `kv-journal` es trabajo propio y cuál viene de
-terceros. Comandos y salidas re-ejecutables en `~/Strata-upstream` (solo lectura).
+terceros. Comandos y salidas re-ejecutables solo en este ordenador, en el clon
+local `~/Strata-upstream` (solo lectura): la rama `local/kvjournal-0236` no está
+publicada ni en ningún remoto público, así que un lector externo no puede
+re-ejecutarlos; la evidencia queda registrada aquí.
 
 ## Resumen
 
@@ -14,7 +17,7 @@ terceros. Comandos y salidas re-ejecutables en `~/Strata-upstream` (solo lectura
 | **Journal KV** (diseño, cadena de segmentos, índice `STKVIX2`, restore multi-segmento, guardas, gates) | **estravagancia**, según `CREDITOS.md` y los commits de la rama | Añadidos sobre CacheKV en `conversation_disk.hpp` y `conversation_file.cpp`; tests `conversation_journal_test` |
 | **Este proyecto standalone** (API pública, `DiskCache` pública, tests nuevos, ejemplo, sonda, CMake, docs, F2 y F4 locales) | **estravagancia / este proyecto** (MIT-0 lo nuevo) | `include/kv_journal/`, `src/kv_journal*`, `examples/`, `tools/`, `cmake/`, docs y tests nuevos |
 
-## Comprobaciones (26-12-2026, `~/Strata-upstream`)
+## Comprobaciones (26-12-2026, `~/Strata-upstream` — clon local, solo este ordenador)
 
 1. **La rama extraída**: `local/kvjournal-0236` en `a3f930bf8`. Su base oficial es
    `local/up14-base-0236` (`498e83443`, release 0.2.36 de Niko1221), que es
