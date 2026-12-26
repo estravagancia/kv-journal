@@ -43,7 +43,13 @@ falta está en `STATUS.md`.
   si la caché es persistente y la conversación ya está contenida, no reescribe.
 - `append`: añade un segmento delta por stage a una entrada existente, con
   `row_base`/`cells` por stage, renombrando los ficheros y reescribiendo el
-  índice v2; ante cualquier fallo la cadena anterior queda intacta.
+  índice v2. Cualquier fallo ANTES del rename del índice deja la cadena anterior
+  intacta (memoria restaurada, segmentos nuevos eliminados). Para el fallo de la
+  sincronización del directorio DESPUÉS del rename del índice la política es
+  fail-closed: al reabrir, la entrada medio-publicada se descarta entera
+  (seguro, la caché es regenerable) — nunca una cadena mezclada. En el backlog
+  de v0.2 (TODO.md) está darle un resultado publicado/durable como el del
+  publicador de ficheros, para no pagar ese descarte.
 - Límites de la cadena: 32 segmentos por stage (base incluida), deltas totales
   ≤ mitad de los bytes de la base y presupuesto de estimación reservado. Al
   superarlos, la operación se rechaza y el consumidor compacta con un `store`

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT-0
-// Boundaries of the disk-index commit (26-12 review): an injected failure at the temp's fsync, at the
-// rename, or at the folder flush must leave a consistent pair of memory and disk - either the old index
-// stays authoritative and the new segments are rolled back, or (folder cannot flush, EINVAL) the commit
-// stands, exactly like Publisher::publish() for session files.  Also two reader invariants: a v2 index
-// whose stages end at different extents is refused, and a delta row count that would overflow int64_t
-// in the writer's continuity sums is rejected before any arithmetic.
+// Boundaries of the disk-index commit (26-12 review): an injected failure at the index's own write, at
+// the temp's fsync, at the rename, or at the folder flush must leave a consistent pair of memory and
+// disk - either the old index stays authoritative and the new segments are rolled back, or (folder
+// cannot flush, EINVAL) the commit stands, exactly like Publisher::publish() for session files.  Also
+// two reader invariants: a v2 index whose stages end at different extents is refused, and a delta row
+// count that would overflow int64_t in the writer's continuity sums is rejected before any arithmetic.
 #include "strata/core/conversation_disk.hpp"
 
 #include <cerrno>
@@ -222,6 +222,22 @@ int main() {
         build_entry(4);
         check(reopen_entries(root) == 1, "matching-stage extents index accepted");
         fs::remove_all(root);
+    }
+
+    // 7) Injected failure at the index's own write step: the temp is created but no byte of the new
+    // index is written; the old index stays authoritative, the temp is removed, and the chain reopens.
+    {
+        Fixture f("index-write");
+        const auto dir = f.entry_dir();
+        const std::string old_index = slurp(dir / "index.bin");
+        check(!f.append("index_write", EIO), "append fails when the index write fails");
+        check(slurp(dir / "index.bin") == old_index, "index.bin still the old bytes after a failed write");
+        int temps = 0;
+        for (const auto& e : fs::directory_iterator(dir))
+            if (e.path().filename().string().rfind(".index-", 0) == 0) ++temps;
+        check(temps == 0, "temp index removed after a failed write");
+        check(reopen_entries(f.root) == 1, "reopen keeps the base entry intact after a failed index write");
+        f.cleanup();
     }
 
     std::puts("kv_journal_fault_test passed");

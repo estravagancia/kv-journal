@@ -211,3 +211,16 @@ en `backup` (bare del USB). Fechas 2026.
   `Publisher::publish()`; tras un `EIO` de fsync de carpeta el estado actual
   es fail-safe (la entrada se descarta entera al reabrir), pero la
   distinción evitaría ese descarte.
+
+### Alcance de pruebas y redacción de garantías (26-12, segunda lectura del revisor)
+
+- `kv_journal_fault_test` ampliado con la frontera que faltaba: `index_write`
+  (fallo al escribir el índice → el viejo manda byte a byte, sin temporales,
+  la cadena reabre intacta). Las cuatro costuras quedan ejercitadas.
+- `docs/API.md`: el estado dice lo que es (repo y tags publicados, validación
+  externa pendiente, sin garantías de compatibilidad hasta una 1.0 declarada);
+  retirada la frase obsoleta «primera API estable en local».
+- `docs/ARCHITECTURE.md`: sustituida la promesa «ante cualquier fallo la
+  cadena anterior queda intacta» por la política real y testada: antes del
+  rename, intacta; tras el rename con fsync de carpeta fallido, descarte
+  completo fail-closed (nunca cadena mezclada); publicado/durable en v0.2.
