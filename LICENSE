@@ -1,0 +1,31 @@
+kv-journal uses two licenses, and every source file says which one applies
+through its `SPDX-License-Identifier` header:
+
+- Material original to this project (the `kv_journal` public API and adapter,
+  its tests, tools, examples and docs): **MIT No Attribution (MIT-0)**,
+  full text below and in `LICENSE-MIT-0`.
+- Files extracted from Strata (`include/strata/`, `src/conversation_file.cpp`
+  and their inherited tests): **MIT**, © Niko1221 and the Strata
+  contributors, full text in `LICENSES/Strata-MIT.txt`. Provenance and the
+  local modifications on top are recorded in `NOTICE.md`.
+
+---
+
+MIT No Attribution
+
+Copyright 2026 estravagancia and the kv-journal contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
