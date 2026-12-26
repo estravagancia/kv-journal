@@ -2,7 +2,7 @@
 
 Cabecera: `include/kv_journal/kv_journal.hpp`. Compilación C++20. Sin
 dependencias del motor ni de GPU. Estado del proyecto a efectos de esta API:
-repositorio público publicado (tags `v0.1.0`/`v0.1.1`), versión de paquete 0.1.x;
+repositorio público publicado (tags `v0.1.*`), versión de paquete 0.1.x;
 la validación externa independiente (compilación limpia en una máquina ajena)
 sigue pendiente; y NO se declaran aún garantías de compatibilidad de API
 estable: puede cambiar hasta una 1.0 que se anuncie como tal.
