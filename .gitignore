@@ -1,1 +1,3 @@
 build/
+# memoria interna del repo: fuera del árbol publicado (convención igual que en las notas)
+.opencode/
