@@ -13,7 +13,7 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
       (`LICENSE-MIT-0`, `NOTICE.md`, `LICENSES/Strata-MIT.txt`).
 - [x] `README.md` con estado, build y límites.
 
-## Próximo: F5 — API pública
+## Hecho: F5 — API pública
 
 - [x] Definir tipos propios (`Token`, `ImageKey`, `KvLayer`, `Checkpoint`, `Snapshot`,
       `Identity`, `Status`) sin exponer `strata::core::*` en la superficie pública.
@@ -95,9 +95,10 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
 - [x] `recover()` valida la extensión final común entre stages de una entrada v2.
 - [x] Unificar `EINVAL` de fsync de carpeta entre índice y Publisher; costuras de
       inyección de fallos por paso en `disk_index::write`.
-- [x] `kv_journal_fault_test`: fronteras del commit del índice (fsync/rename/fsync de
-      carpeta), entrada medio-publicada descartada entera, índice artesanal con
-      extensiones encontradas rechazado. `ctest` 15/15.
+- [x] `kv_journal_fault_test`: las cuatro fronteras del commit del índice (`index_write`,
+      fsync del temporal, rename, fsync de carpeta), entrada medio-publicada descartada
+      entera, `EINVAL` de fsync de carpeta aceptado como en el Publisher, índice
+      artesanal con extensiones encontradas rechazado. `ctest` 15/15.
 - [x] README sección «Platform» (Linux requisito de persistencia; endianness;
       `dir_flush_unsupported`).
 
@@ -108,10 +109,28 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
       — fail-safe pero caro).
 - [ ] Cuarentena en lugar de `remove_all` para entradas con índice inválido.
 - [ ] Especificación independiente del formato STRSESS v1/v2 + lector de prueba que
-      no enle kv_journal (demostración dura de independencia binaria).
+      no enlaze kv_journal (demostración dura de independencia binaria).
 - [ ] API de lectura por bloques/vistas (la ruta `stream_kv`+`pread` ya existe dentro;
       hoy `read_snapshot`/`merge_segments` materializan en `std::vector`).
 - [ ] Especificación de identidad recomendada para el consumidor (modelo+pesos,
       tokenizador, cuantización/geometría KV, formato del estado).
 - [ ] Publicar la serie de parches de extracción o la rama base para que
       `docs/PROVENANCE.md` sea re-auditable desde fuera.
+
+## Validación externa guionizada (hecha 26-12, a propuesta del revisor)
+
+- [x] `tools/external-check.sh`: clon limpio del repo público en un ref (por defecto,
+      último tag) → registro de OS/compilador/CMake/git + SHA probado → configure/build/
+      `ctest` → install a prefijo de un solo uso → consumidor externo → único log para
+      compartir (`external-check.log`).
+- [x] `tools/external-consumer/`: proyecto CMake aparte, solo con encabezados públicos y
+      `find_package(kv_journal CONFIG REQUIRED)`: store → append ×2 → close → reopen →
+      descubrimiento → lectura y merge de la cadena (3+3 segmentos × 2 stages) →
+      verificación de bytes; imprime `EXTERNAL-OK`.
+- [x] `docs/EXTERNAL-TEST.md` (ES + EN) enlazada desde README; TODO y STATUS apuntan al
+      comando único como forma de cerrar el único pendiente.
+- [x] Endurecimiento del script por observación del revisor (tag `v0.1.3`):
+      `KV_EXTERNAL_WORK` es una base segura (rechaza `/`, `.` y `$HOME`), el único
+      `rm -rf` es sobre el subdirectorio dedicado, y un único `checkout --detach`.
+      Sondeo propio en verde (negativas + pasada con último tag): NO sustituye el
+      contraste externo, que sigue siendo el `[ ]` de arriba.
