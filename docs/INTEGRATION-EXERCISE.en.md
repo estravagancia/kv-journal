@@ -126,25 +126,24 @@ not the library; the package's budget guard consistently refused rather than loo
 3. **Delta policy**: appends are rejected once an entry's deltas exceed half of its
    base bytes; Strata's wiring must size deltas with that policy in mind, and
    reservation estimates must cover what is actually serialized.
-4. **Empty `Entry.chain` on v1 entries**: `find()` only exposes `chain` for journal
-   entries (with appends); an entry written with `store()` alone returns an empty
-   `chain`, its per-stage files living only in `files` (not exposed). In real use
-   the dominant write path IS the whole image (a motor's first evicted block is a
-   full `store()`): the exercise's wiring hit this trap on its very first
-   production-sized entry and had to probe `segment_path(serial, stage, 0)` and
-   read one segment per stage. For v0.2 this is primary, not an edge case: either
-   `find()` fills `chain` with one segment per stage, or `stages()` is exposed. A
-   second reason comes from Live-use day 2: `best()` matches all-or-nothing on the
-   complete prefix (`conversation_prefix`), so the chain's fine boundaries are the
-   only thing that could make a prefix shared between different conversations
-   reusable; with whole entries, reuse across new sessions is impossible by construction.
-   **Status (27-12)**: the first half is resolved in `main` — the public
-   `read_chain`/`merged_chain` API (`src/kv_journal.cpp:418`, `:449`) treats v1 and v2
-   entries uniformly (an empty `chain` ⇒ one stage with its segment,
+4. **Closed (27-12) — empty `Entry.chain` on v1 entries**: `find()` only exposed
+   `chain` for journal entries (with appends); an entry written with `store()` alone
+   returned an empty `chain` and its per-stage files stayed in `files` (not exposed).
+   In real use the dominant write path IS the whole image (the first block an engine
+   parks when evicting is a full `store()`): the exercise's wiring hit this on its
+   first real-size entry — it had to probe `segment_path(serial, stage, 0)` and read
+   one segment per stage. **Resolved in `main`**: the public `read_chain`/
+   `merged_chain` API (`src/kv_journal.cpp:418`, `:449`) treats v1 and v2 entries
+   uniformly (an empty `chain` ⇒ one stage with its segment,
    `src/kv_journal.cpp:426-428`), covered by `kv_journal_chain_api_test` and by the
    exercise's own `WHOLE-OK v1 entry (empty chain) loads from its stage files`. The
-   second reason stays open: finer checkpoint boundaries to enable prefix reuse across
-   different conversations.
+   external reviewer withdrew this finding (27-12).
+ 4b. **OPEN — reuse of shared prefixes** (a DIFFERENT problem from the one above):
+   `best()`'s match is all-or-nothing over the full stored prefix
+   (`conversation_prefix`), so fine chain boundaries are the only thing that could
+   make a prefix shared between different conversations reusable; with whole entries,
+   reuse across new sessions is impossible by construction. Open P1: finer
+   checkpoint boundaries.
 5. **Per-entry size ceiling**: the real block scale measured in the Live-use phase
    is a RANGE, not a number: 25.7–33.8 KB/token with that machine's int8-quantized
    KV (38,330 tokens → 1.29 GB; 79,388 tokens → 2.04 GB). Integrators must size

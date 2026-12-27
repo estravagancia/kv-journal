@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#include "strata/core/conversation_file.hpp"
+#include "kv_journal/internal/core/conversation_file.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -42,7 +42,7 @@ static_assert(std::endian::native == std::endian::little, "session files (format
 static_assert(std::numeric_limits<float>::is_iec559 && std::numeric_limits<double>::is_iec559,
               "session files (format v1) need IEEE-754 floats");
 
-namespace strata::core {
+namespace kv_journal::core {
 namespace {
 constexpr char kMagic[8] = {'S', 'T', 'R', 'S', 'E', 'S', 'S', '\x01'};
 constexpr char kEnd[8] = {'S', 'T', 'R', 'S', 'E', 'N', 'D', '\x01'};
@@ -1384,4 +1384,4 @@ bool session_file_read(const std::string& path, const SessionFileIdentity& id, S
     return ok;
 }
 
-} // namespace strata::core
+} // namespace kv_journal::core

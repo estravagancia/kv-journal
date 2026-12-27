@@ -136,26 +136,25 @@ reintentó en bucle.
    superan la mitad de sus bytes base; el cableado de Strata debe elegir tamaños de
    delta con esa política, y las estimaciones de reserva deben cubrir lo serializado
    de verdad.
-4. **`Entry.chain` vacía en entradas v1**: `find()` solo expone `chain` para entradas
-   journal (con appends); una entrada escrita solo con `store()` devuelve `chain`
-   vacía y sus ficheros por stage quedan solo en `files` (no expuesto). En el uso
-   real la ruta dominante de escritura ES la imagen completa (el primer bloque
-   aparcado por un motor al desalojar es un `store()` entero): el cableado del
-   ejercicio tropezó aquí en su primera entrada de tamaño real — tuvo que sondear
-   `segment_path(serial, stage, 0)` y leer un segmento por stage. Para v0.2 esto es
-   primario, no un caso límite: o `find()` rellena `chain` con un segmento por
-   stage, o se expone `stages()`. Y se añade un segundo motivo desde el día 2 de la
-   fase 9: el match de `best()` es todo-o-nada sobre el prefijo completo
-   (`conversation_prefix`), así que las fronteras finas de la cadena son lo único
-   que haría reutilizable un prefijo compartido entre conversaciones distintas; con
-   entradas completas el reuso entre sesiones nuevas es imposible por construcción.
-**Estado (27-12)**: la primera parte está resuelta en `main` — la API pública
-`read_chain`/`merged_chain` (`src/kv_journal.cpp:418`, `:449`) trata de forma
-uniforme entradas v1 y v2 (`chain` vacía ⇒ un stage con su segmento,
-`src/kv_journal.cpp:426-428`), con test `kv_journal_chain_api_test`; el cableado del
-ejercicio la usa y su prueba `WHOLE-OK v1 entry (empty chain) loads from its stage
-files` la cubre. Sigue abierto el segundo motivo: fronteras de checkpoint más finas
-para habilitar el reuso de prefijos compartidos entre conversaciones distintas.
+4. **Cerrado (27-12) — `Entry.chain` vacía en entradas v1**: `find()` solo exponía
+    `chain` para entradas journal (con appends); una entrada escrita solo con
+    `store()` devolvía `chain` vacía y sus ficheros por stage quedaban solo en
+    `files` (no expuesto). En el uso real la ruta dominante de escritura ES la imagen
+    completa (el primer bloque aparcado por un motor al desalojar es un `store()`
+    entero): el cableado del ejercicio tropezó aquí en su primera entrada de tamaño
+    real — tuvo que sondear `segment_path(serial, stage, 0)` y leer un segmento por
+    stage. **Resuelto en `main`**: la API pública `read_chain`/`merged_chain`
+    (`src/kv_journal.cpp:418`, `:449`) trata de forma uniforme entradas v1 y v2
+    (`chain` vacía ⇒ un stage con su segmento, `src/kv_journal.cpp:426-428`), con
+    test `kv_journal_chain_api_test`; el cableado del ejercicio la usa y su prueba
+    `WHOLE-OK v1 entry (empty chain) loads from its stage files` la cubre. El revisor
+    externo retiró este hallazgo (27-12).
+ 4b. **ABIERTO — reutilización de prefijos compartidos** (problema DISTINTO del
+    anterior): el match de `best()` es todo-o-nada sobre el prefijo completo
+    (`conversation_prefix`), así que las fronteras finas de la cadena son lo único
+    que haría reutilizable un prefijo compartido entre conversaciones distintas; con
+    entradas completas el reuso entre sesiones nuevas es imposible por construcción.
+    Pendiente P1: fronteras de checkpoint más finas.
 5. **Cota de tamaño por entrada**: la escala real de un bloque medida en la fase 9
    es un RANGO, no un número: 25,7–33,8 KB/token con la caché KV cuantizada a int8
    de esa máquina (38.330 tokens → 1,29 GB; 79.388 tokens → 2,04 GB). El integrador

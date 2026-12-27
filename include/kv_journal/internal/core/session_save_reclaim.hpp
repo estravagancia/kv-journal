@@ -2,10 +2,10 @@
 // Optional SAVE admission: free reconstructible host caches, never the live device state.
 #pragma once
 
-#include "strata/core/conversation_file.hpp"
-#include "strata/core/conversation_memory.hpp"
+#include "kv_journal/internal/core/conversation_file.hpp"
+#include "kv_journal/internal/core/conversation_memory.hpp"
 
-namespace strata::core {
+namespace kv_journal::core {
 
 struct SessionSaveReclaimed {
     size_t checkpoints = 0, parked = 0, bytes = 0;
@@ -53,4 +53,4 @@ SessionSaveReclaimed session_save_reclaim(std::vector<ConversationCheckpoint>& c
     return out;
 }
 
-} // namespace strata::core
+} // namespace kv_journal::core

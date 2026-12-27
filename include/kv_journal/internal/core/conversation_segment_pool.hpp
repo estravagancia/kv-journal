@@ -31,7 +31,7 @@
 #include <sys/mman.h>
 #endif
 
-namespace strata::core {
+namespace kv_journal::core {
 
 class SegmentPoolOs {
 public:
@@ -315,4 +315,4 @@ inline bool segment_pool_install(SegmentPool* p) {
 /// Tests only: forget the pool, when no segment from it is alive
 inline void segment_pool_uninstall_for_test() { segment_pool_detail::global().store(nullptr, std::memory_order_release); }
 
-}  // namespace strata::core
+}  // namespace kv_journal::core

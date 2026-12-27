@@ -5,7 +5,7 @@
 // cannot flush, EINVAL) the commit stands, exactly like Publisher::publish() for session files.  Also
 // two reader invariants: a v2 index whose stages end at different extents is refused, and a delta row
 // count that would overflow int64_t in the writer's continuity sums is rejected before any arithmetic.
-#include "strata/core/conversation_disk.hpp"
+#include "kv_journal/internal/core/conversation_disk.hpp"
 
 #include <cerrno>
 #include <cstdint>
@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-using namespace strata::core;
+using namespace kv_journal::core;
 namespace fs = std::filesystem;
 
 static void check(bool ok, const char* message) {

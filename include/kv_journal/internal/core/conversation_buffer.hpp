@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include "strata/core/conversation_segment_pool.hpp"
-#include "strata/core/progress.hpp"
+#include "kv_journal/internal/core/conversation_segment_pool.hpp"
+#include "kv_journal/internal/core/progress.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-namespace strata::core {
+namespace kv_journal::core {
 
 namespace conversation_buffer_detail {
 // Where a segment's bytes come from: the process-wide segment pool (STRATA_PARK_SEGPOOL_MIB, conversation_segment_pool.hpp)
@@ -279,4 +279,4 @@ inline bool conversation_buffer_exchange(ConversationBuffer& parked, uint8_t* ac
     return true;
 }
 
-} // namespace strata::core
+} // namespace kv_journal::core

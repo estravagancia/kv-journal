@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 // Small durable index only. GPU session files remain the authority and are fully validated before restore.
-#include "strata/core/conversation_cache.hpp"
+#include "kv_journal/internal/core/conversation_cache.hpp"
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -18,7 +18,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
-namespace strata::core::disk_index {
+namespace kv_journal::core::disk_index {
 constexpr size_t max_bytes = 64u << 20;
 inline uint64_t hash(const std::vector<uint8_t>& b, size_t n) {
     uint64_t h=1469598103934665603ull;
@@ -122,4 +122,4 @@ inline Codec read(const std::filesystem::path& path) {
 #else
 inline void sync_dir(const std::filesystem::path&) { throw std::runtime_error("persistent disk index requires Linux"); }
 #endif
-} // namespace strata::core::disk_index
+} // namespace kv_journal::core::disk_index

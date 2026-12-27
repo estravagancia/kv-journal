@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // CPU-only tests for the on-disk session format (include/strata/core/conversation_file.hpp).
 // Built with -DSTRATA_BUILD_CONVERSATION_TESTS=ON; no CUDA, no model.
-#include "strata/core/conversation_file.hpp"
-#include "strata/core/session_save_reclaim.hpp"
+#include "kv_journal/internal/core/conversation_file.hpp"
+#include "kv_journal/internal/core/session_save_reclaim.hpp"
 
 #include <array>
 #include <cerrno>
@@ -25,7 +25,7 @@
 #include <unistd.h>
 #endif
 
-using namespace strata::core;
+using namespace kv_journal::core;
 namespace fs = std::filesystem;
 
 namespace {

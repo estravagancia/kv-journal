@@ -3,8 +3,8 @@
 // Token equality, image identity, and steering mode are all required for reuse.
 #pragma once
 
-#include "strata/core/conversation_buffer.hpp"
-#include "strata/kernels/qsa.hpp"
+#include "kv_journal/internal/core/conversation_buffer.hpp"
+#include "kv_journal/internal/kernels/qsa.hpp"
 
 #include <algorithm>
 #include <array>
@@ -25,7 +25,7 @@
 #include <malloc.h>
 #endif
 
-namespace strata::core {
+namespace kv_journal::core {
 
 /// #5697: hands the memory this process freed back to the system where the C library keeps it in its heap (glibc:
 /// malloc_trim, every arena; freed pages inside the heap are released, not only its top).  MemAvailable, which the
@@ -271,7 +271,7 @@ inline bool conversation_journal_merge(SavedConversation& merged, std::vector<Sa
     };
     if (segments.empty()) return refuse("no segments");
     if (segments.size() == 1) { merged = std::move(segments.front()); return true; }
-    const auto shapes = strata::kernels::qsa_real_shapes();
+    const auto shapes = kv_journal::kernels::qsa_real_shapes();
     // The delta headers carry row_base in cells; the indexer's rows are located by it only when one page is one
     // indexer block (the geometry this engine runs: qsa_real_shapes page_size 4, idx_block 4).
     if (shapes.page_size != shapes.idx_block) return refuse("page_size must equal idx_block");
@@ -957,4 +957,4 @@ private:
     std::function<void(SavedConversation&&)> sink_;   // P2: where an evicted conversation goes (set_evict_sink)
 };
 
-} // namespace strata::core
+} // namespace kv_journal::core

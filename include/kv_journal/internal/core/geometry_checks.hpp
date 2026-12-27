@@ -8,9 +8,9 @@
 // names the field, instead of compiling a kernel that mis-runs.  Included by geometry.hpp, after the header.
 #pragma once
 
-#include "strata/core/geometry.hpp"
+#include "kv_journal/internal/core/geometry.hpp"
 
-namespace strata::core::geometry_checks {
+namespace kv_journal::core::geometry_checks {
 
 inline constexpr const ModelGeometry& g = kCompiledGeometry;
 
@@ -50,4 +50,4 @@ static_assert(g.ssm_conv_channels == 2 * g.ssm_state_size * g.ssm_k_heads + g.ss
               "geometry: ssm_conv_channels must be 2*state*k_heads + state*v_heads");
 static_assert(g.ssm_value_dim == g.ssm_state_size * g.ssm_v_heads, "geometry: ssm_value_dim must be state*v_heads");
 
-}  // namespace strata::core::geometry_checks
+}  // namespace kv_journal::core::geometry_checks

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-#include "strata/core/conversation_disk.hpp"
-#include "strata/core/conversation_file.hpp"
+#include "kv_journal/internal/core/conversation_disk.hpp"
+#include "kv_journal/internal/core/conversation_file.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <stdexcept>
 #include <unistd.h>
-using namespace strata::core;
+using namespace kv_journal::core;
 namespace fs = std::filesystem;
 static void check(bool b,const char* msg) { if(!b){std::fprintf(stderr,"FAIL: %s\n",msg);std::exit(1);} }
 static SavedConversation sample(int token) {

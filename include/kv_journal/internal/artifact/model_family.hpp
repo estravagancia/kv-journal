@@ -11,7 +11,7 @@
 
 #include <string>
 
-namespace strata {
+namespace kv_journal {
 
 enum class ModelFamily {
     Unknown = 0,
@@ -84,4 +84,4 @@ inline std::string model_family_not_supported(ModelFamily f) {
            "Arc / SYCL port is in development). Use a CUDA or HIP build, or a Qwen3.8-Flash-Next model file";
 }
 
-}  // namespace strata
+}  // namespace kv_journal

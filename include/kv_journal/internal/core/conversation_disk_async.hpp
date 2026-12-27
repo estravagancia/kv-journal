@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "strata/core/conversation_disk.hpp"
-#include "strata/core/conversation_file.hpp"
+#include "kv_journal/internal/core/conversation_disk.hpp"
+#include "kv_journal/internal/core/conversation_file.hpp"
 #include <future>
 
-namespace strata::core {
+namespace kv_journal::core {
 // One bounded, owning transfer buffer, never an additional conversation cache.
 // Only the engine thread touches the cache/index. The worker sees host bytes only.
 class ConversationDiskAsync {

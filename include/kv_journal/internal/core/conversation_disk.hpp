@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 // Disposable by default; optional restart-persistent tier. Only matching metadata stays in RAM.
-#include "strata/core/conversation_cache.hpp"
-#include "strata/core/conversation_disk_index.hpp"
-#include "strata/core/conversation_file.hpp"
+#include "kv_journal/internal/core/conversation_cache.hpp"
+#include "kv_journal/internal/core/conversation_disk_index.hpp"
+#include "kv_journal/internal/core/conversation_file.hpp"
 #include <filesystem>
 #include <functional>
 #include <cstdio>
@@ -16,7 +16,7 @@
 #include <unistd.h>
 #endif
 
-namespace strata::core {
+namespace kv_journal::core {
 // kv-journal F4: manifest of an asynchronous transfer in the staging directory.  Written durably
 // before the stage files; if the process dies before the transfer is committed, a later
 // persistent open validates every stage file and commits the transfer instead of dropping it.
@@ -705,4 +705,4 @@ private:
     uint64_t budget_ = 0, bytes_ = 0, serial_ = 0, clock_ = 0, guarded_ = 0;
     int64_t min_tokens_ = 60001;
 };
-} // namespace strata::core
+} // namespace kv_journal::core

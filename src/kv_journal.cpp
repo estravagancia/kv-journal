@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT-0
 #include "kv_journal/kv_journal.hpp"
 
-#include "strata/core/conversation_cache.hpp"
-#include "strata/core/conversation_disk.hpp"
-#include "strata/core/conversation_file.hpp"
+#include "kv_journal/internal/core/conversation_cache.hpp"
+#include "kv_journal/internal/core/conversation_disk.hpp"
+#include "kv_journal/internal/core/conversation_file.hpp"
 
 #include <cstring>
 #include <filesystem>
@@ -13,7 +13,7 @@
 namespace kv_journal {
 namespace {
 
-using namespace strata::core;
+using namespace kv_journal::core;
 
 ConversationBuffer to_buffer(const std::vector<uint8_t>& bytes) {
     ConversationBuffer buffer;

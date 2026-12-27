@@ -2,21 +2,21 @@
 // include/strata/core/geometry.hpp - the model's geometry: one struct for the shape a model file declares and
 // the shape the kernels are compiled for.
 //
-// A model file's geometry is read from its own metadata (`strata::read_geometry`, gguf_reader.hpp), and the
+// A model file's geometry is read from its own metadata (`kv_journal::read_geometry`, gguf_reader.hpp), and the
 // engine passes that struct everywhere it needs a dimension.  The CUDA/HIP kernels still fix most of these
 // numbers at compile time (`constexpr int N = 2560` and the like); `kCompiledGeometry` is that shape, written
 // once, and each kernel that pins a number `static_assert`s it against this struct.  So a kernel and this file
 // cannot drift apart without the build failing, and a model file of another shape is refused at load with the
-// metadata key that differs (`strata::geometry_unsupported`) instead of mis-running.
+// metadata key that differs (`kv_journal::geometry_unsupported`) instead of mis-running.
 //
 // Dependency-free on purpose: the kernels include it.
 #pragma once
 
-#include "strata/artifact/model_family.hpp"
+#include "kv_journal/internal/artifact/model_family.hpp"
 
 #include <cstdint>
 
-namespace strata::core {
+namespace kv_journal::core {
 
 /// Every field is a number a kernel depends on, so a change to the compiled values is a change to a kernel
 /// contract and not a tuning knob.  The defaults are Qwen3.8-Flash-Next's (qwen4exp), the shape the kernels
@@ -68,21 +68,21 @@ struct ModelGeometry {
     constexpr int64_t n_gdn_layers() const { return n_layers - n_qsa_layers(); }
 };
 
-}  // namespace strata::core
+}  // namespace kv_journal::core
 
 // The shape the kernels are compiled for: `kCompiledGeometry`, defined by the geometry header chosen at configure
 // time (`-DSTRATA_GEOMETRY=<name>` selects include/strata/core/geometries/<name>.hpp, `-DSTRATA_GEOMETRY_FILE=<path>`
 // takes any header; cmake/strata_geometry.cmake writes geometry_selected.hpp into the build tree for either).  With
 // neither option the build uses Flash-Next's header and adds no compile flag.  A kernel that fixes a dimension at
 // compile time asserts it against `kCompiledGeometry`; geometry_checks.hpp holds the constraints every shape must meet.
-#if __has_include("strata/core/geometry_selected.hpp")
-#include "strata/core/geometry_selected.hpp"
+#if __has_include("kv_journal/internal/core/geometry_selected.hpp")
+#include "kv_journal/internal/core/geometry_selected.hpp"
 #else
-#include "strata/core/geometries/flash_next.hpp"
+#include "kv_journal/internal/core/geometries/flash_next.hpp"
 #endif
-#include "strata/core/geometry_checks.hpp"
+#include "kv_journal/internal/core/geometry_checks.hpp"
 
-namespace strata::core {
+namespace kv_journal::core {
 
 /// True for the full-attention layers.  `docs/semantics.md` gives this twice over - `full_attention_interval
 /// = 4` and an explicit `attention.compress_ratios` array - and `read_geometry` checks that the two agree.
@@ -90,4 +90,4 @@ inline bool is_qsa_layer(const ModelGeometry& g, int64_t layer) {
     return layer % g.qsa_interval == g.qsa_interval - 1;
 }
 
-}  // namespace strata::core
+}  // namespace kv_journal::core

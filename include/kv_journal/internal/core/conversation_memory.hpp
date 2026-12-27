@@ -7,7 +7,7 @@
 #include <optional>
 #include <string>
 
-namespace strata::core {
+namespace kv_journal::core {
 
 // The RAM a runtime allocation (parking a conversation, saving or restoring a session file) may still take.
 //
@@ -195,4 +195,4 @@ EvictForRam evict_for_ram(Admit admit, Available available, Evict evict, size_t 
     return r;
 }
 
-} // namespace strata::core
+} // namespace kv_journal::core

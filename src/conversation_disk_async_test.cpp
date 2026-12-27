@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-#include "strata/core/conversation_disk_async.hpp"
+#include "kv_journal/internal/core/conversation_disk_async.hpp"
 #include <atomic>
 #include <cassert>
 #include <fstream>
 #include <unistd.h>
-using namespace strata::core;
+using namespace kv_journal::core;
 namespace fs = std::filesystem;
 static void check(bool value) { if (!value) std::abort(); }
 static SavedConversation sample(int token) {

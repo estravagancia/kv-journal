@@ -9,7 +9,7 @@
 // compile time.  The hashes detect accidental corruption; they do not authenticate a file: restore trusted files only.
 #pragma once
 
-#include "strata/core/conversation_cache.hpp"
+#include "kv_journal/internal/core/conversation_cache.hpp"
 
 #include <array>
 #include <cstddef>
@@ -20,7 +20,7 @@
 #include <utility>
 #include <vector>
 
-namespace strata::core {
+namespace kv_journal::core {
 
 // What the file is bound to: the model files it was computed with, and the engine settings that change what the
 // saved bytes mean.  A read with any other identity is refused before the payload is parsed.
@@ -255,4 +255,4 @@ bool session_file_read(const std::string& path, const SessionFileIdentity& id, S
 // folder (\\server\share\dir\) and gives a drive root (C:\); empty for a bare file name (the current folder).
 std::string session_free_space_dir(const std::string& path, bool windows_rules);
 
-} // namespace strata::core
+} // namespace kv_journal::core

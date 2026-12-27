@@ -13,7 +13,7 @@
 #include <cstdint>
 #include <cstdio>
 
-namespace strata::core {
+namespace kv_journal::core {
 
 struct Progress {
     std::atomic<uint64_t> beats{0};
@@ -76,4 +76,4 @@ inline void progress_allow(int64_t seconds) {
     progress_beat();
 }
 
-}  // namespace strata::core
+}  // namespace kv_journal::core

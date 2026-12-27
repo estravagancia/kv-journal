@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-#include "strata/core/conversation_disk.hpp"
+#include "kv_journal/internal/core/conversation_disk.hpp"
 #include <fstream>
 #include <sys/wait.h>
 #include <cstdlib>
-using namespace strata::core;
+using namespace kv_journal::core;
 namespace fs = std::filesystem;
 void check(bool ok, const char* msg) { if (!ok) { std::fprintf(stderr, "FAIL: %s\n", msg); std::exit(1); } }
 int main() {
