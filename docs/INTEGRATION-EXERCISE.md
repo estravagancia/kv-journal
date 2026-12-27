@@ -103,7 +103,13 @@ mecanismo salvó una petición tras un autoaborto del motor (watchdog) a 88k:
 
 El tamaño por token no es constante: 25,7 KB/token en la entrada de 79.388 frente a
 33,8 en la de 38.330 (misma máquina, misma cuantización). La cota honesta para
-dimensionar presupuestos es un rango (26–34 KB/token aquí), no un número único. El
+dimensionar presupuestos es un rango (26–34 KB/token aquí), no un número único.
+Aclaración del revisor (27-12), correcta: esa cifra es el **KV en frío escrito en
+disco** (payload), no el consumo total del proceso: a 150k tokens son 3,9–5,1 GB de
+KV, y el pico del proceso añade encima las copias temporales, los buffers de
+transferencia, los índices y la memoria del motor. La política de tamaño debe
+dimensionarse por ese pico medido (en esta máquina, ~60,5 GiB residentes con el
+motor cargado), no por la cifra del payload. El
 cuelgue al aparcar ~150k quedó atribuido por diferencia: un bench en ventana limpia
 de la librería sola (`tools/store_big_cost.cpp`, crudo en
 `docs/measurements/2026-12-27-store-large-image.txt`) muestra `store()` plano a

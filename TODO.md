@@ -157,11 +157,14 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
 - [ ] Fase 11b — cierre del único `[ ]` histórico: validación por una máquina/persona
       ajena con `tools/external-check.sh` (el `TODO` y `docs/EXTERNAL-TEST.md` ya
       describen el comando único).
-- [ ] Fase 12 — objetivo B: independencia de `strata::core` (14 cabeceras en
-      `include/strata/core/` + `src/conversation_file.cpp`, 4.662 líneas; el símbolo
-      aparece en 25 ficheros de `src/`+`include/`). Pasos B0–B4 en el plan; el criterio
-      duro es que el formato `STRSESS` v1/v2 siga siendo compatible y que el brazo del
-      ancla vuelva a compilar y pasar **sin** el aislamiento `-Dstrata=kvjpkg_strata`.
+- [x] B0 — inventario y decisión de formato: **hecho 27-12**, documento
+      `docs/OBJETIVO-B.md` (22 símbolos internos referenciados de 15 cabeceras vendidas;
+      solo 9 los necesita el adaptador; decisión: `namespace kv_journal::internal` +
+      `include/kv_journal/internal/`, formato `STRSESS` v1/v2 sin cambios byte a byte,
+      procedimiento de re-auditoría con el ancla `v0.2.36`).
+- [ ] Fase 12 B1 — renombre real (`git mv include/strata include/kv_journal/internal`,
+      namespace propio, `install()` deja de publicar `strata/`, `grep 'strata::core'` = 0,
+      `ctest` 17/17 en cada paso). Mecánica en `docs/OBJETIVO-B.md` §3.
 - [ ] Prueba a 120k+ en una máquina con más RAM (acotada aquí por 62 GiB; la cota y la
       política de longitud máxima quedan documentadas en `docs/INTEGRATION-EXERCISE.md`).
 
@@ -176,7 +179,9 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
       (segundo motivo del hallazgo 4; la primera parte ya resuelta con `read_chain`).
 - [ ] P2 — política explícita de tamaño máximo de conversación en el cableado,
       dimensionada por RAM disponible y representación KV (no solo por presupuesto de
-      disco): la cota medida es 26–34 KB/token y el límite práctico en esta máquina fue
+      disco): la cota medida de KV en frío es 26–34 KB/token (ojo: payload, no el pico
+      del proceso — hay que sumarle copias temporales, buffers, índices y memoria del
+      motor, ~60,5 GiB aquí), y el límite práctico en esta máquina fue
       la RAM (62 GiB), no el journal.
 - [ ] P2 — registro de SHAs: toda medición del ejercicio va asociada al commit/tag del
       paquete que la produjo (registro ya hecho en `RESULT.md` §Fases; mantenerlo al día).

@@ -362,6 +362,19 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   `docs/measurements/2026-12-27-store-large-image-production-resident.txt`.
   `backup` (USB) empujado a `01f1ad8`.
 
+### Objetivo B (B0): inventario de la dependencia `strata::core` y decisión de formato
+
+- `docs/OBJETIVO-B.md`: superficie medida (15 cabeceras vendidas en
+  `include/strata/**`; 22 símbolos referenciados desde `src/`+tests, de los que solo 9
+  necesita el adaptador; la API pública ya es limpia por pimpl), decisión de namespace
+  (`kv_journal::internal`) y de rutas (`include/kv_journal/internal/`), formato
+  `STRSESS` v1/v2 sin cambios, mecánica y criterios de aceptación (incluida la prueba de
+  valor: el brazo del ancla compilando **sin** `-Dstrata=kvjpkg_strata`).
+- Matiz del revisor incorporada en `docs/INTEGRATION-EXERCISE.md` y `TODO.md`: la cota
+  26–34 KB/token es el KV en frío (payload), no el pico del proceso.
+- Revisión externa: el hallazgo de `chain` v1 queda retirado (resuelto con
+  `read_chain`); sigue abierto el reuso de prefijos y el contrato de `best()`.
+
 ### Fase 9 del ejercicio de integración: A/B de restauración cerrado en verde
 
 - Con el paquete `332591c` instalado y el motor del ancla re-enlazado con el wiring
