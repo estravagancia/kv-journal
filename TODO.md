@@ -151,12 +151,18 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
 
 Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.md`.
 
-- [ ] Fase 11a — release `v0.2.0`: subir `project(VERSION 0.2.0)`, entrada de
-      publicación en `docs/CHANGELOG.md`, tag anotado `v0.2.0` y push a `origin` +
-      `backup` (con permiso explícito del usuario).
+- [x] Fase 11a — release `v0.2.0`: **HECHA 27-12**. `project(VERSION 0.2.0)`, entrada
+      de publicación en `docs/CHANGELOG.md`, tag anotado `v0.2.0` (objeto `69b92dd`,
+      commit `6a8c4be`) empujado a `origin` y `backup`. Sonda de la publicación: build
+      Release limpio + `ctest` 17/17 + `cmake --install` con **un solo header** público y
+      `PACKAGE_VERSION "0.2.0"`.
 - [ ] Fase 11b — cierre del único `[ ]` histórico: validación por una máquina/persona
       ajena con `tools/external-check.sh` (el `TODO` y `docs/EXTERNAL-TEST.md` ya
-      describen el comando único).
+      describen el comando único). Auto-sondeo propio con el tag publicado, 27-12: clone
+      limpio de `origin` → `latest tag v0.2.0`, `SHA tested: 6a8c4be…`, `ctest` 17/17,
+      instalador y consumidor `EXTERNAL-OK` (log `/tmp/opencode/kv-external-check/
+      external-check.log`, Ubuntu 7.0.0-56, cmake 4.2.3, gcc 15.2). **No sustituye** el
+      contraste externo: sigue siendo un `[ ]` hasta que lo corra otra persona/máquina.
 - [x] B0 — inventario y decisión de formato: **hecho 27-12**, documento
       `docs/OBJETIVO-B.md` (22 símbolos internos referenciados de 15 cabeceras vendidas;
       solo 9 los necesita el adaptador; decisión: `namespace kv_journal::internal` +
