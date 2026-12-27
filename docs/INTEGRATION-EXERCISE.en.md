@@ -92,9 +92,14 @@ Two important limits, both checked in the package's source:
 Size per token is not constant: 25.7 KB/token on the 79,388-token entry versus
 33.8 on the 38,330-token one (same machine, same quantization). The honest bound
 for sizing budgets is a range (26–34 KB/token here), not a single number. The hang
-while parking ~150k remains to be attributed (two reproductions under a 4096 MiB
-budget; a third observed hang, this time prefilling 88k with the engine exhausting
-system RAM, had a different signature and did not involve the wiring).
+while parking ~150k was attributed by difference: a clean-window bench of the
+library alone (`tools/store_big_cost.cpp`, raw in `docs/measurements/2026-12-27-store-large-image.txt`)
+shows `store()` flat at ~1.48 GB/s from 1.3 to 5.1 GB (medians of 3 runs, <1.5%
+variance): 5.06 GB stores in 3.4 s. The engine's own parks at the same entry sizes
+degraded from 1.2 to 0.11 GB/s (1.06→3.9→10.9→21.2 s), matching observed
+out-of-memory signatures. Conclusion [inference by difference, the bench had 60 GiB
+free where the engine had ~0.1]: the collapse is on the engine/system-memory side,
+not the library; the package's budget guard consistently refused rather than looped.
 
 ## Findings for v0.2
 

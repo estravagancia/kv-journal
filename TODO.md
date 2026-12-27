@@ -104,6 +104,12 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
 
 ### Backlog v0.2 (aceptado como dirección, sin fecha)
 
+- [ ] Bugs con repro mínimo en `.opencode/memory/bugs.md` (sondeados al validar la
+      integración el 27-12, `/tmp/opencode/probe_dbg.cpp`): capa única grande (>4 GiB)
+      pierde la sección KV en silencio sin señal; `best()` devuelve 0 tras reopen con
+      `indexed 1 entries` para entrada sintética 1+1; `layer_hi` incoherente en `store()`
+      no se rechaza.
+
 - [ ] `disk_index::write` con estado publicado/durable como `Publisher::publish()`
       (hoy: tras `EIO` de fsync de carpeta la entrada se descarta entera al reabrir
       — fail-safe pero caro).

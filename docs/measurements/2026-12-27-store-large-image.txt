@@ -1,0 +1,17 @@
+# store() de imagen completa, librería kv-journal sola (sin motor, sin modelo, ventana limpia)
+# fecha: 2026-12-27 11:00:15; máquina con OpenCode y servidores parados durante la ejecución
+# geometría: 16 capas de 2104 B/celda (33.664 B/token) + pooled + ids + ple 4 MiB ~= 33,76 KB/token de la entrada real; datos pseudoaleatorios (no comprimibles); snapshot y directorio nuevos por pasada
+# origen: tools/store_big_cost.cpp; propósito: separar coste de store() de la librería del observed en el motor
+# columnas: tokens payload store_ms on_disk GB_per_s free_MiB_antes free_MiB_despues
+tokens=38330 payload=1297404008 store_ms=885.4 on_disk=1297297140 GB_per_s=1.47 free_before_MiB=60875 free_after_MiB=60460
+tokens=38330 payload=1297404008 store_ms=889.2 on_disk=1297297140 GB_per_s=1.46 free_before_MiB=60502 free_after_MiB=60056
+tokens=38330 payload=1297404008 store_ms=881.0 on_disk=1297297140 GB_per_s=1.47 free_before_MiB=60095 free_after_MiB=60072
+tokens=79388 payload=2682372464 store_ms=1808.7 on_disk=2682429828 GB_per_s=1.48 free_before_MiB=60116 free_after_MiB=59817
+tokens=79388 payload=2682372464 store_ms=1819.9 on_disk=2682429828 GB_per_s=1.47 free_before_MiB=59872 free_after_MiB=60010
+tokens=79388 payload=2682372464 store_ms=1814.5 on_disk=2682429828 GB_per_s=1.48 free_before_MiB=60041 free_after_MiB=60040
+tokens=100601 payload=3397929380 store_ms=2285.0 on_disk=3398071596 GB_per_s=1.49 free_before_MiB=60073 free_after_MiB=59747
+tokens=100601 payload=3397929380 store_ms=2290.5 on_disk=3398071596 GB_per_s=1.48 free_before_MiB=59779 free_after_MiB=59789
+tokens=100601 payload=3397929380 store_ms=2305.7 on_disk=3398071596 GB_per_s=1.47 free_before_MiB=59835 free_after_MiB=60035
+tokens=150000 payload=5064256448 store_ms=3406.7 on_disk=5064596260 GB_per_s=1.49 free_before_MiB=60074 free_after_MiB=60636
+tokens=150000 payload=5064256448 store_ms=3387.7 on_disk=5064596260 GB_per_s=1.50 free_before_MiB=60670 free_after_MiB=61146
+tokens=150000 payload=5064256448 store_ms=3398.8 on_disk=5064596260 GB_per_s=1.49 free_before_MiB=61079 free_after_MiB=61158

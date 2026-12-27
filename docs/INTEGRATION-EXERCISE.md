@@ -91,10 +91,17 @@ mecanismo salvó una petición tras un autoaborto del motor (watchdog) a 88k:
 
 El tamaño por token no es constante: 25,7 KB/token en la entrada de 79.388 frente a
 33,8 en la de 38.330 (misma máquina, misma cuantización). La cota honesta para
-dimensionar presupuestos es un rango (26–34 KB/token aquí), no un número único.
-Queda por atribuir el cuelgue al aparcar ~150k (dos reproducciones bajo presupuesto
-4096; un tercer cuelgue observado, este en prefijo de 88k con el motor agotando la
-RAM del sistema, tenía una firma distinta y no involucraba al cableado).
+dimensionar presupuestos es un rango (26–34 KB/token aquí), no un número único. El
+cuelgue al aparcar ~150k quedó atribuido por diferencia: un bench en ventana limpia
+de la librería sola (`tools/store_big_cost.cpp`, crudo en
+`docs/measurements/2026-12-27-store-large-image.txt`) muestra `store()` plano a
+~1,48 GB/s de 1,3 a 5,1 GB (medianas de 3 pasadas, varianza <1,5 %): 5,06 GB en
+3,4 s. Los aparcados reales del motor con entradas del mismo tamaño se degradaron de
+1,2 a 0,11 GB/s (1,06→3,9→10,9→21,2 s), coincidiendo con las firmas observadas de
+RAM agotada. Conclusión [inferencia por diferencia; el bench dispuso de 60 GiB libres
+donde el motor tenía ~0,1]: el colapso es del lado motor/memoria del sistema, no de
+la librería; y el guard de presupuesto del paquete siempre rechazó en seco, nunca
+reintentó en bucle.
 
 ## Hallazgos para v0.2
 

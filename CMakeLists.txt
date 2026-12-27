@@ -47,6 +47,9 @@ if(UNIX)
 
   add_executable(kv_journal_chain_cost tools/chain_cost.cpp)
   target_link_libraries(kv_journal_chain_cost PRIVATE kv_journal)
+
+  add_executable(kv_journal_store_big_cost tools/store_big_cost.cpp)
+  target_link_libraries(kv_journal_store_big_cost PRIVATE kv_journal)
 endif()
 
 # Install/package: headers, static library, licenses and CMake package files.
