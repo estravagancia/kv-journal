@@ -407,9 +407,11 @@ public:
             for (const auto& st : next.chain) for (const auto& seg : st) total += seg.bytes;
             if (total > old.bytes + estimate) throw std::runtime_error("journal entry exceeded reservation");
             next.bytes = total;
-            if (persistent_) write_index(next);
+            disk_index::WriteStatus published;
+            if (persistent_) published = write_index(next);
             bytes_ = bytes_ - old.bytes + next.bytes;
             *p = std::move(next);
+            if (persistent_ && !published.durable) { error = "index published but directory flush failed"; return false; }
             // The entries the extended conversation now covers go, exactly as a whole store would drop them.
             std::vector<uint64_t> replaced;
             for (const auto& other : entries_) if (other.serial != base_serial && other.serial != guarded_ && other.cvec == cvec) {
@@ -568,11 +570,11 @@ private:
         }
         c.put(disk_index::hash(c.b,c.b.size()));return std::move(c.b);
     }
-    void write_index(const Entry& e) const {
+    disk_index::WriteStatus write_index(const Entry& e) const {
 #if defined(__linux__)
-        disk_index::write(e.dir / "index.bin",index_bytes(e));
+        return disk_index::write_status(e.dir / "index.bin", index_bytes(e));
 #else
-        (void)e;
+        (void)e; return disk_index::WriteStatus{};
 #endif
     }
     void recover() {
@@ -581,6 +583,7 @@ private:
         uint64_t metadata=0;
         for(const auto& item:fs::directory_iterator(run_)) {
             if(item.path().filename()=="async-pending") continue; // kv-journal F4: recover_staging() handles it
+            if(item.path().filename().string().rfind("quarantine-", 0) == 0) continue; // already quarantined on a previous open
             try {
                 struct stat st{};
                 if(::lstat(item.path().c_str(),&st)||!S_ISDIR(st.st_mode)||st.st_uid!=::getuid()||(st.st_mode&0022))
@@ -679,8 +682,10 @@ private:
                 bytes_+=total;serial_=std::max(serial_,e.serial);clock_=std::max(clock_,e.used);
                 metadata+=index_size;entries_.push_back(std::move(e));
             } catch(const std::exception& x) {
-                std::fprintf(stderr,"strata serve: persistent disk cache: discard %s: %s\n",item.path().filename().c_str(),x.what());
-                fs::remove_all(item.path());
+                std::fprintf(stderr,"strata serve: persistent disk cache: quarantine %s: %s\n",item.path().filename().c_str(),x.what());
+                const auto quarantined = run_ / ("quarantine-" + item.path().filename().string() + "-" + std::to_string(::getpid()));
+                std::error_code ec; fs::rename(item.path(), quarantined, ec);
+                if (ec) { std::fprintf(stderr,"strata serve: persistent disk cache: quarantine failed, removing %s\n", item.path().filename().c_str()); fs::remove_all(item.path()); }
             }
         }
         while(bytes_>budget_ && !entries_.empty()) {

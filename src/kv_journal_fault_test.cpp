@@ -173,13 +173,13 @@ int main() {
         f.cleanup();
     }
 
-    // 4) Folder flush fails with a real error AFTER the rename: the entry is not usable - the rolled
-    // back segments are gone but the published index lists them, so the next open discards the whole
-    // entry.  Safe (a cache is regenerable), costly: the published/durable split is the v0.2 fix.
+    // 4) Folder flush fails with a real error AFTER the rename: published but not durable.
+    // The caller reports failure, but the entry is kept (no rollback of the segments the
+    // published index lists), so the next open recovers it intact.
     {
         Fixture f("dir-eio");
         check(!f.append("index_dir_flush", EIO), "append reports failure when the folder flush fails");
-        check(reopen_entries(f.root) == 0, "the half-published entry is discarded whole, never mixed");
+        check(reopen_entries(f.root) == 1, "published entry survives reopen despite non-durable flush");
         f.cleanup();
     }
 

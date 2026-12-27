@@ -1,0 +1,28 @@
+# store() de imagen completa, librería kv-journal sola (sin modelo), producción residente
+# fecha: 2026-12-27 11:53:35; engine de producción sirviendo la sesión OpenCode (port 8081); RAM libre ~40 Gi (vs ~60 Gi en ventana limpia)
+# geometría y origen: igual que 2026-12-27-store-large-image.txt (tools/store_big_cost.cpp)
+# columnas: tokens payload store_ms on_disk GB_per_s free_MiB_antes free_MiB_despues engine_pid
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=38330 payload=1297404008 store_ms=461.1 on_disk=1297297140 GB_per_s=2.81 free_before_MiB=41134 free_after_MiB=40930 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=38330 payload=1297404008 store_ms=460.5 on_disk=1297297140 GB_per_s=2.82 free_before_MiB=40930 free_after_MiB=40875 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=38330 payload=1297404008 store_ms=464.0 on_disk=1297297140 GB_per_s=2.80 free_before_MiB=40875 free_after_MiB=40812 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=79388 payload=2682372464 store_ms=957.7 on_disk=2682429828 GB_per_s=2.80 free_before_MiB=40812 free_after_MiB=41116 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=79388 payload=2682372464 store_ms=967.5 on_disk=2682429828 GB_per_s=2.77 free_before_MiB=41117 free_after_MiB=41123 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=79388 payload=2682372464 store_ms=954.3 on_disk=2682429828 GB_per_s=2.81 free_before_MiB=41123 free_after_MiB=41119 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=100601 payload=3397929380 store_ms=1213.9 on_disk=3398071596 GB_per_s=2.80 free_before_MiB=41119 free_after_MiB=41108 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=100601 payload=3397929380 store_ms=1219.1 on_disk=3398071596 GB_per_s=2.79 free_before_MiB=41108 free_after_MiB=41110 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=100601 payload=3397929380 store_ms=1209.2 on_disk=3398071596 GB_per_s=2.81 free_before_MiB=41112 free_after_MiB=41110 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=150000 payload=5064256448 store_ms=1816.8 on_disk=5064596260 GB_per_s=2.79 free_before_MiB=41110 free_after_MiB=41129 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=150000 payload=5064256448 store_ms=1795.5 on_disk=5064596260 GB_per_s=2.82 free_before_MiB=41129 free_after_MiB=41165 engine_pid=135766
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+tokens=150000 payload=5064256448 store_ms=1829.6 on_disk=5064596260 GB_per_s=2.77 free_before_MiB=41165 free_after_MiB=41138 engine_pid=135766

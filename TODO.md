@@ -110,22 +110,22 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
       Quedan fijados como contratos con test (`kv_journal_contracts_test`) y docs en
       `docs/API.md`; evidencia en `.opencode/memory/bugs.md`.
 
-- [ ] Guía de diseño: memorias de la versión de producción (kv-disk/journal, nov-2026):
-      `~/Strata/.opencode/memory/contexto-index.md` (fila `[deploy:kvdisk]`: régimen LRU
-      a 12.288 MiB, `restored 77944 tok` real en 286,9 ms), `decisiones.md` ADR-038
-      (coste de capa disco aceptado), `notas-forks-upstream.md` (divergencias de la
-      personalizada frente al Strata original, que es el foco de este workspace).
+- [x] Guía de diseño: memorias de la versión de producción (kv-disk/journal, nov-2026):
+      `docs/PRODUCTION-GUIDE.md` (fuentes: `~/Strata/.opencode/memory/decisiones.md`
+      ADR-036/ADR-038 y `notas-forks-upstream.md`).
 
-- [ ] `disk_index::write` con estado publicado/durable como `Publisher::publish()`
-      (hoy: tras `EIO` de fsync de carpeta la entrada se descarta entera al reabrir
-      — fail-safe pero caro).
-- [ ] Cuarentena en lugar de `remove_all` para entradas con índice inválido.
-- [ ] Especificación independiente del formato STRSESS v1/v2 + lector de prueba que
-      no enlaze kv_journal (demostración dura de independencia binaria).
+- [x] `disk_index::write` con estado publicado/durable como `Publisher::publish()`
+      (`write_status`/`WriteStatus`; tras fallo de fsync de carpeta la entrada se
+      conserva publicada, sin rollback de segmentos; test `kv_journal_fault_test`).
+- [x] Cuarentena en lugar de `remove_all` para entradas con índice inválido
+      (`recover()`: renombre a `quarantine-<serial>-<pid>`, omitido en aperturas
+      siguientes; `remove_all` solo si el renombre falla).
+- [x] Especificación independiente del formato STRSESS v1/v2 (`docs/STRSESS-FORMAT.md`)
+      + lector de cabecera que no enlaza kv_journal (`tools/strsess_header_check.py`,
+      probado sobre cabecera sintética).
 - [ ] API de lectura por bloques/vistas (la ruta `stream_kv`+`pread` ya existe dentro;
       hoy `read_snapshot`/`merge_segments` materializan en `std::vector`).
-- [ ] Especificación de identidad recomendada para el consumidor (modelo+pesos,
-      tokenizador, cuantización/geometría KV, formato del estado).
+- [x] Especificación de identidad recomendada para el consumidor (`docs/IDENTITY-SPEC.md`).
 - [ ] Publicar la serie de parches de extracción o la rama base para que
       `docs/PROVENANCE.md` sea re-auditable desde fuera.
 

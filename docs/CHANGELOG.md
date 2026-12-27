@@ -338,3 +338,26 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   38.330; misma máquina y cuantización).
 - `docs/STATUS.md`: fase 9 a «funcionalmente cerrada». Sin cambios de código:
   versión y API siguen en `v0.1.3`.
+
+### Apertura v0.2: API pública de cadena y endurecimiento (27-12, commit `01f1ad8`)
+
+- `read_chain`/`merged_chain` en `include/kv_journal/kv_journal.hpp` y
+  `src/kv_journal.cpp`: lectura de los segmentos de una entrada por stage
+  (base primero, luego deltas) y restauración fusionada como imagen completa,
+  con recorte opcional por filas completas (`to_rows`; `pooled` a
+  `to_rows / page_size` filas del indexador, invariante
+  `page_size == idx_block`). Documentado en `docs/API.md`.
+- Test nuevo `kv_journal_chain_api_test` (17/17). El fallo inicial
+  (`journal base entry cannot be extended`) era del escenario del test
+  (delta de 8 tokens igual que la base, contra la guarda de la mitad de la
+  base); corregido con la receta del test hermano (base acolchada y
+  `estimate` honesto). Bug real corregido en `clip_image_rows` (recortaba
+  `pooled` como filas KV en vez de filas del indexador).
+- Endurecimiento v0.2 (cambios sin commitear al cierre de esta entrada):
+  `disk_index::write_status`/`WriteStatus` (publicado/durable, como
+  `Publisher::publish()`); `recover()` cuarentena en vez de `remove_all`;
+  `docs/PRODUCTION-GUIDE.md`, `docs/STRSESS-FORMAT.md` +
+  `tools/strsess_header_check.py`, `docs/IDENTITY-SPEC.md`; bench con
+  producción residente ~2,8 GB/s en
+  `docs/measurements/2026-12-27-store-large-image-production-resident.txt`.
+  `backup` (USB) empujado a `01f1ad8`.

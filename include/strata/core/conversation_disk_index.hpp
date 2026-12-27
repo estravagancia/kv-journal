@@ -70,25 +70,37 @@ inline void sync_dir(const std::filesystem::path& path) {
     if(r&&errno==EINVAL)return;   // this filesystem cannot flush a folder
     if(r)throw std::runtime_error("flush disk index directory");
 }
-inline void write(const std::filesystem::path& path,const std::vector<uint8_t>& b) {
-    if(b.size()>max_bytes)throw std::runtime_error("disk index too large");
-    std::string pattern=(path.parent_path()/".index-XXXXXX").string();
-    std::vector<char> tmp(pattern.begin(),pattern.end());tmp.push_back(0);
-    int fd=::mkstemp(tmp.data());if(fd<0)throw std::runtime_error("create disk index");
-    bool renamed=false;
+struct WriteStatus { bool published = false; bool durable = false; bool dir_flush_unsupported = false; };
+inline WriteStatus write_status(const std::filesystem::path& path, const std::vector<uint8_t>& b) {
+    if (b.size() > max_bytes) throw std::runtime_error("disk index too large");
+    std::string pattern = (path.parent_path() / ".index-XXXXXX").string();
+    std::vector<char> tmp(pattern.begin(), pattern.end()); tmp.push_back(0);
+    int fd = ::mkstemp(tmp.data());
+    if (fd < 0) throw std::runtime_error("create disk index");
+    bool renamed = false;
+    WriteStatus status;
     try {
-        if(::fchmod(fd,0600))throw std::runtime_error("disk index permissions");
-        if(int e=injected("index_write"))throw std::runtime_error("write disk index");
-        size_t at=0;while(at<b.size()) {
-            ssize_t n=::write(fd,b.data()+at,b.size()-at);
-            if(n<0&&errno==EINTR)continue;
-            if(n<=0)throw std::runtime_error("write disk index");at+=(size_t)n;
+        if (::fchmod(fd, 0600)) throw std::runtime_error("disk index permissions");
+        if (int e = injected("index_write")) throw std::runtime_error("write disk index");
+        size_t at = 0;
+        while (at < b.size()) {
+            ssize_t n = ::write(fd, b.data() + at, b.size() - at);
+            if (n < 0 && errno == EINTR) continue;
+            if (n <= 0) throw std::runtime_error("write disk index");
+            at += (size_t)n;
         }
-        if(int e=injected("index_flush");e||::fsync(fd))throw std::runtime_error("flush disk index");
-        ::close(fd);fd=-1;
-        if(int e=injected("index_rename")||::rename(tmp.data(),path.c_str()))throw std::runtime_error("publish disk index");
-        renamed=true;sync_dir(path.parent_path());
-    } catch(...) {if(fd>=0)::close(fd);if(!renamed)::unlink(tmp.data());throw;}
+        if (int e = injected("index_flush"); e || ::fsync(fd)) throw std::runtime_error("flush disk index");
+        ::close(fd); fd = -1;
+        if (int e = injected("index_rename") || ::rename(tmp.data(), path.c_str()))
+            throw std::runtime_error("publish disk index");
+        renamed = true; status.published = true;
+        try { sync_dir(path.parent_path()); status.durable = true; }
+        catch (...) { /* rename already landed: published, but not durable */ }
+        return status;
+    } catch (...) { if (fd >= 0) ::close(fd); if (!renamed) ::unlink(tmp.data()); throw; }
+}
+inline void write(const std::filesystem::path& path, const std::vector<uint8_t>& b) {
+    if (!write_status(path, b).published) throw std::runtime_error("publish disk index");
 }
 inline Codec read(const std::filesystem::path& path) {
     int fd=::open(path.c_str(),O_RDONLY|O_NOFOLLOW|O_CLOEXEC);
