@@ -269,3 +269,21 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   a Measured limits/BENCHMARK/EXTERNAL-TEST); espejo EN idéntico en secciones y
   viñetas; README amplía su «What it is not» con lo propio y enlaza la
   posición completa. Los dos bullets útiles previos se conservan.
+
+## 2026-12-27
+
+### Ejercicio de integración (consumo externo documentado)
+
+- Ejercicio «kv-journal en un Strata limpio» (espacio fuera del repo
+  `~/kv-journal-strata-integration/`, plan y logs allí): las 7 fases en verde —
+  install en prefijo + `find_package`, adaptador campo a campo sin acoplamientos
+  de API, flujo completo con tipos del engine, recuperación 5/5, medidas y
+  portabilidad a `v0.2.44` (adaptador sin cambios).
+- Resumen publicado en `docs/INTEGRATION-EXERCISE.md` (ES autoritativo) con espejo
+  `docs/INTEGRATION-EXERCISE.en.md`: tabla de fases, medidas de ventana limpia
+  (escritura por turno ~24× menor y ~40× más rápida; restauración de cadena ~3,6×
+  más lenta; caveat de geometría sintética), invasividad (1 módulo CMake OFF por
+  defecto + 1 línea) y tres hallazgos para v0.2 (colisión de nombres publicada
+  `strata/core/*`, contrato de corrupción «validated on reuse», política de delta
+  ≤ media de la base).
+- Sin cambios de código en `include/` ni `src/`.
