@@ -138,6 +138,13 @@ not the library; the package's budget guard consistently refused rather than loo
    complete prefix (`conversation_prefix`), so the chain's fine boundaries are the
    only thing that could make a prefix shared between different conversations
    reusable; with whole entries, reuse across new sessions is impossible by construction.
+   **Status (27-12)**: the first half is resolved in `main` — the public
+   `read_chain`/`merged_chain` API (`src/kv_journal.cpp:418`, `:449`) treats v1 and v2
+   entries uniformly (an empty `chain` ⇒ one stage with its segment,
+   `src/kv_journal.cpp:426-428`), covered by `kv_journal_chain_api_test` and by the
+   exercise's own `WHOLE-OK v1 entry (empty chain) loads from its stage files`. The
+   second reason stays open: finer checkpoint boundaries to enable prefix reuse across
+   different conversations.
 5. **Per-entry size ceiling**: the real block scale measured in the Live-use phase
    is a RANGE, not a number: 25.7–33.8 KB/token with that machine's int8-quantized
    KV (38,330 tokens → 1.29 GB; 79,388 tokens → 2.04 GB). Integrators must size

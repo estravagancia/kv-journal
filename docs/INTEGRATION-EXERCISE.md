@@ -143,6 +143,13 @@ reintentó en bucle.
    (`conversation_prefix`), así que las fronteras finas de la cadena son lo único
    que haría reutilizable un prefijo compartido entre conversaciones distintas; con
    entradas completas el reuso entre sesiones nuevas es imposible por construcción.
+**Estado (27-12)**: la primera parte está resuelta en `main` — la API pública
+`read_chain`/`merged_chain` (`src/kv_journal.cpp:418`, `:449`) trata de forma
+uniforme entradas v1 y v2 (`chain` vacía ⇒ un stage con su segmento,
+`src/kv_journal.cpp:426-428`), con test `kv_journal_chain_api_test`; el cableado del
+ejercicio la usa y su prueba `WHOLE-OK v1 entry (empty chain) loads from its stage
+files` la cubre. Sigue abierto el segundo motivo: fronteras de checkpoint más finas
+para habilitar el reuso de prefijos compartidos entre conversaciones distintas.
 5. **Cota de tamaño por entrada**: la escala real de un bloque medida en la fase 9
    es un RANGO, no un número: 25,7–33,8 KB/token con la caché KV cuantizada a int8
    de esa máquina (38.330 tokens → 1,29 GB; 79.388 tokens → 2,04 GB). El integrador

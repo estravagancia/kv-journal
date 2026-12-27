@@ -164,3 +164,19 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
       ancla vuelva a compilar y pasar **sin** el aislamiento `-Dstrata=kvjpkg_strata`.
 - [ ] Prueba a 120k+ en una máquina con más RAM (acotada aquí por 62 GiB; la cota y la
       política de longitud máxima quedan documentadas en `docs/INTEGRATION-EXERCISE.md`).
+
+- [ ] P1 — contrato de validación en la API (sugerencia del revisor, 27-12): separar
+      nominalmente descubrimiento de validación. Hoy `best()` puede devolver una cadena
+      aún sin validar y la puerta fail-closed está en `read_snapshot` (documentado en
+      `docs/API.md` y hallazgo 2 del ejercicio). Opciones a evaluar: renombrar a
+      `candidate()`/`find_candidate()`, o devolver un tipo que exija `read_snapshot` para
+      obtener bytes. Criterio: ningún nombre deja al consumidor la duda de si los datos
+      están validados.
+- [ ] P1 — reutilización de prefijos compartidos: fronteras de checkpoint más finas
+      (segundo motivo del hallazgo 4; la primera parte ya resuelta con `read_chain`).
+- [ ] P2 — política explícita de tamaño máximo de conversación en el cableado,
+      dimensionada por RAM disponible y representación KV (no solo por presupuesto de
+      disco): la cota medida es 26–34 KB/token y el límite práctico en esta máquina fue
+      la RAM (62 GiB), no el journal.
+- [ ] P2 — registro de SHAs: toda medición del ejercicio va asociada al commit/tag del
+      paquete que la produjo (registro ya hecho en `RESULT.md` §Fases; mantenerlo al día).
