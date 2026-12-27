@@ -213,9 +213,22 @@ reintentó en bucle.
    allocated 3 fresh` y `KV streaming: … OVERFLOW (too few resident cells)` con el tope de
    la caché de conversaciones subido a 8192 MiB. [Inferencia] el disparador es retener
    dos conversaciones de ~170k (≈5 GB cada una por el rango del hallazgo 5) más el modelo
-   en 62 GiB; el journal no interviene — restauró correctamente en las corridas de 120k.
+   en 62 GiB; el journal no interviene — restauró correctamente en las ejecuciones de 120k.
    Para esta máquina: mantener el tope en 3072-4096 MiB y hacer la prueba de sesión real
    por debajo de ~120k tokens; 170k queda para una máquina con más RAM.
+   La hipótesis de que el `OVERFLOW` de celdas residentes era el disparador se probó
+   (27-12, ejecución controlada con `--kv-resident 16384`, ventana limpia 17:37): la carga de
+   153.829 tokens entró en frío (`153829 = 0 reused + 153829 read in 44462 ms`, 45,3 s al
+   primer token) y el aparcado no llegó a completarse: el motor se colgó en esa misma fase
+   (`request: parking the previous conversation -1` durante 136 s, con `memory: 61474 MiB
+   resident, 2571 MiB in swap, 337 MiB RAM available; 13111 major page faults` y `GPU work
+   paused by the graphics driver: … 38081 ms in this request`). El watchdog paró el motor
+   (`issue #29`) y la petición murió con `HTTP 503 … the engine stopped unexpectedly
+   (killed by signal 6 (SIGABRT, Aborted)): memory: 61334 MiB resident, 2791 MiB in swap,
+   409 MiB RAM available`. Tras el reinicio, la segunda lectura volvió a entrar en frío
+   (`153850 = 0 reused + 153850 read in 44846 ms`). [Inferencia] subir `--kv-resident`
+   empeora el caso (fija más memoria anfitriona junto al modelo); la cota sigue siendo la
+   RAM del sistema. El brazo quedó revertido a `8192`.
 
 ## Invasividad
 

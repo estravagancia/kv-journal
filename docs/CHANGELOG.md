@@ -1,7 +1,7 @@
 # Changelog — kv-journal
 
-Publicado: `origin` = github.com/estravagancia/kv-journal (tags `v0.1.*`, ver página
-de tags); respaldo en `backup` (bare del USB). Fechas 2026.
+Publicado: `origin` = github.com/estravagancia/kv-journal (tags `v0.*`, serie actual `v0.3.x`,
+ver página de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-27
 

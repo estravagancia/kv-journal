@@ -170,7 +170,7 @@ compilado contra cada versión, 27-12):
 Consecuencia práctica: mezclar versiones sobre el mismo directorio exige `v0.2.*` o más
 reciente; con `v0.1.*` una entrada con fronteras se pierde. Y el orden de las aperturas
 importa al auditar: si un lector viejo ya la borró, el siguiente ve una raíz vacía (me pasó
-en la primera corrida de la sonda).
+en la primera ejecución de la sonda).
 
 ## 4quater. Cómo se activa en un consumidor (receta, y medido en el motor)
 
@@ -193,8 +193,8 @@ Medido con el brazo `latest` sobre `v0.3.0` (ventana limpia, dos conversaciones
 distintas que comparten un system prompt de ~120k tokens): la conversación nueva arranca
 en la frontera compartida — `restored 120024 tokens from the journal` (la longitud del
 prefijo, no los 120067 tokens de la conversación aparcada) y el primer token baja de
-34,6 s a 6,3 s. Sin `"strata_prefix"` la misma corrida da `0 reused`. El registro
-completo, con el cliente (`ab/run_p1.py`) y las dos corridas descartadas por errores de
+34,6 s a 6,3 s. Sin `"strata_prefix"` la misma ejecución da `0 reused`. El registro
+completo, con el cliente (`ab/run_p1.py`) y las dos ejecuciones descartadas por errores de
 diseño del cliente, está en `~/kv-journal-strata-integration/RESULT.md`.
 
 Dos trampas de la prueba, que valen para cualquier consumidor:
@@ -202,7 +202,7 @@ Dos trampas de la prueba, que valen para cualquier consumidor:
   en la misma conversación reutiliza desde la RAM del motor y no escribe nada.
 - El journal no avisa cuando no hay coincidencia: `best()` devuelve `serial = 0` en
   silencio (`strata/engine/src/program/kvjournal_wiring.cpp:172` en el brazo); sin una línea `restored …` en el
-  log del consumidor, la corrida en frío y la corrida sin coincidencia se ven igual.
+  log del consumidor, la ejecución en frío y la ejecución sin coincidencia se ven igual.
 
 ## 5. Criterios de aceptación
 

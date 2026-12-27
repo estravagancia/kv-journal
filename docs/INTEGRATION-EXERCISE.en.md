@@ -201,6 +201,19 @@ not the library; the package's budget guard consistently refused rather than loo
    (≈5 GB each per finding 5) plus the model in 62 GiB; the journal is not involved — it
    restored correctly in the 120k runs. On this machine: keep the cap at 3072–4096 MiB and
    keep real sessions under ~120k tokens; 170k is for a machine with more RAM.
+   The hypothesis that the resident-cell `OVERFLOW` was the trigger was tested (Dec 27,
+   controlled run with `--kv-resident 16384`, clean window 17:37): loading 153,829 tokens
+   came in cold (`153829 = 0 reused + 153829 read in 44462 ms`, 45.3 s to the first token)
+   and the park never completed: the engine hung in that very phase
+   (`request: parking the previous conversation -1` for 136 s, with `memory: 61474 MiB
+   resident, 2571 MiB in swap, 337 MiB RAM available; 13111 major page faults` and `GPU work
+   paused by the graphics driver: … 38081 ms in this request`). The watchdog stopped the
+   engine (`issue #29`) and the request died with `HTTP 503 … the engine stopped
+   unexpectedly (killed by signal 6 (SIGABRT, Aborted)): memory: 61334 MiB resident,
+   2791 MiB in swap, 409 MiB RAM available`. After the restart, the second load came in
+   cold again (`153850 = 0 reused + 153850 read in 44846 ms`). [Inference] raising
+   `--kv-resident` makes it worse (it pins more host memory next to the model); the ceiling
+   is still the system RAM. The arm was reverted to `8192`.
 
 ## Invasiveness
 

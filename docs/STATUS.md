@@ -2,7 +2,7 @@
 
 Foto: 27-12-2026. Publicado: `origin` =
 [github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal)
-(cuenta `estravagancia`; tags `v0.1.*`, ver página de tags). Respaldo además en `backup` (bare en el
+(cuenta `estravagancia`; tags `v0.*`, serie actual `v0.3.x`, ver página de tags). Respaldo además en `backup` (bare en el
 USB), que puede ir por detrás: comprobar y empujar tras cada hito. Commit y push
 solo con permiso explícito del usuario.
 
