@@ -16,7 +16,7 @@ solo con permiso explícito del usuario.
 | F3.1 coste de cadena | hecha | test funcional (`kv_journal_chain_test`) y medida con producción parada (`docs/measurements/2026-12-26-chain-restore.txt`). |
 | F4 recuperación tras caída | hecha (con caveat) | manifiesto durable en `async-pending` antes de los stage; `recover_staging()` en el open persistente valida todos los stage y compromete el delta o la imagen completa; incompleta → se descarta con log. No reanuda byte a byte un stage cortado. |
 | Empaquetado | hecho | `cmake --install` instala cabeceras, `libkv_journal.a`, licencias y paquete CMake `kv_journal` (versión 0.1.0); consumidor externo verificado con `find_package`. |
-| Ejercicio de integración | 1–8 hechas; 9 en curso | consumo externo puro sobre Strata limpio v0.2.36/v0.2.44, cableado opcional `STRATA_KVJ_WIRING` en el ancla con smoke entre procesos, y servicio real como producción con ciclo aparcado→journal→reinicio→restaurado→reutilizado. Resumen y medidas en `docs/INTEGRATION-EXERCISE.md` (+ `.en`). |
+| Ejercicio de integración | 1–8 hechas; 9 funcionalmente cerrada (queda atribuir el stall del aparcado ~150k) | consumo externo puro sobre Strata limpio v0.2.36/v0.2.44, cableado opcional `STRATA_KVJ_WIRING` en el ancla con smoke entre procesos, y servicio real como producción con ciclo aparcado→journal→reinicio→restaurado→reutilizado. Resumen y medidas en `docs/INTEGRATION-EXERCISE.md` (+ `.en`). |
 
 ## Pruebas
 

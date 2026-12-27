@@ -24,7 +24,7 @@ resumen auditables con los punteros de siempre.
 | Medidas | cadena incremental vs imagen entera por turno | tabla siguiente |
 | Portabilidad | repetir adaptador+flujo con `v0.2.44` | bloque `ConversationKv` idéntico entre anclas; adaptador sin cambios; `KVJ-FLOW-OK` |
 | Cableado+smoke | el módulo de cableado (`STRATA_KVJ_WIRING=ON`, opcional) engancha el paquete en la ruta real del ancla (open/save/load) y el binario HIP funciona entre procesos | run1 `parked 82 tokens in 73.8 ms` y journal escribe 119.350.312 B; run2 en proceso nuevo `restored 82 tokens from the journal` y prompt `84 = 82 reused + 2 read`; test `kvj_wire_test` `WIRE-OK` |
-| Vida real (en curso) | el ancla+cableada sirve como producción real y el ciclo aparcado→disco→reinicio→restaurado ocurre con el uso normal | números abajo; un cuelgue sin atribuir al aparcar ~150k tokens |
+| Vida real (funcionalmente cerrada) | el ancla+cableada sirve como producción real; el ciclo aparcado→disco→reinicio→restaurado ocurre con el uso normal, y una entrada de 79.388 tokens se restauró tras reinicio de proceso y tras crash del motor | números abajo (§13 del espacio del ejercicio); queda por atribuir un cuelgue al aparcar ~150k |
 
 ## Medidas (ventana limpia; geometría sintética como `measurements/2026-12-26-chain-restore.txt`; persistencia ≠ inferencia, sin modelo)
 
@@ -44,7 +44,7 @@ de la fase 9 (≈33,8 KB/token con KV int8 en esa máquina).
 - El disco estable coincide porque la librería sustituye las entradas precedidas en
   cada `store()`; la métrica que distingue las rutas es la escritura por turno.
 
-## Vida real (fase 9, en curso; ancla+cableada sirviendo como producción con el modelo real)
+## Vida real (fase 9, funcionalmente cerrada; ancla+cableada sirviendo como producción con el modelo real)
 
 Montaje: el binario del ancla con `STRATA_KVJ_WIRING=ON` sirve en la máquina real
 (mismo puerto y flags que la producción normal, un brazo a la vez), con el almacén
@@ -66,6 +66,35 @@ Nota verificada en el fuente del motor: el aparcado ocurre al desalojar (petici�
 nueva que sustituye a la conversación o desalojo por tope), no al parar el servidor.
 La restauración en arranque nuevo es lo que convierte el journal en persistencia
 usable entre reinicios.
+
+### Día 2: la entrada grande, restaurada entre procesos y ante crash
+
+Con presupuesto subido a 8192 MiB: aparcado de una conversación real de 79.388
+tokens (`parked 79388 tokens in 3928.7 ms`, 2,04 GB en el almacén del paquete) y,
+tras reinicio del proceso, `restored 79388 tokens from the journal in 0.1 ms` más
+carga a la caché del motor en 90 ms (1,21 GB desde page cache, ≈13 GB/s); la
+petición siguiente pagó solo el sufijo nuevo: `prompt 86526 tokens = 79388 reused +
+7138 read in 5131 ms`, ~21 s ahorrados frente al prefijo completo. El mismo
+mecanismo salvó una petición tras un autoaborto del motor (watchdog) a 88k:
+`restored 78793 … (checkpoint) in 75.3 ms` y el reintento pagó solo 9687 tokens en
+5,8 s. Dos límites importantes, ambos comprobados en el fuente del paquete:
+
+- **El motor restaura primero desde su RAM aparcada**: con el proceso vivo, el
+  journal no interviene (sin una sola línea suya en el log) y el coste es el mismo
+  que recalcular. Su valor aparece solo donde la RAM se pierde: reinicio o crash.
+- **El match es todo-o-nada sobre el prefijo completo** (`conversation_prefix`):
+  una entrada sirve a un prompt que la contenga íntegra y como prefijo exacto; no
+  hay coincidencia parcial. Dos conversaciones distintas que comparten un prefijo
+  largo no se sirven mutuamente entradas más largas que su divergencia. Con
+  segmentos de cadena (v2) cada frontera es un checkpoint consultable: es lo que
+  convertiría el reuso de prefijos compartidos en algo práctico (véase hallazgo 4).
+
+El tamaño por token no es constante: 25,7 KB/token en la entrada de 79.388 frente a
+33,8 en la de 38.330 (misma máquina, misma cuantización). La cota honesta para
+dimensionar presupuestos es un rango (26–34 KB/token aquí), no un número único.
+Queda por atribuir el cuelgue al aparcar ~150k (dos reproducciones bajo presupuesto
+4096; un tercer cuelgue observado, este en prefijo de 88k con el motor agotando la
+RAM del sistema, tenía una firma distinta y no involucraba al cableado).
 
 ## Hallazgos para v0.2
 
@@ -90,18 +119,23 @@ usable entre reinicios.
    ejercicio tropezó aquí en su primera entrada de tamaño real — tuvo que sondear
    `segment_path(serial, stage, 0)` y leer un segmento por stage. Para v0.2 esto es
    primario, no un caso límite: o `find()` rellena `chain` con un segmento por
-   stage, o se expone `stages()`.
+   stage, o se expone `stages()`. Y se añade un segundo motivo desde el día 2 de la
+   fase 9: el match de `best()` es todo-o-nada sobre el prefijo completo
+   (`conversation_prefix`), así que las fronteras finas de la cadena son lo único
+   que haría reutilizable un prefijo compartido entre conversaciones distintas; con
+   entradas completas el reuso entre sesiones nuevas es imposible por construcción.
 5. **Cota de tamaño por entrada**: la escala real de un bloque medida en la fase 9
-   fue ≈33,8 KB/token con la caché KV cuantizada a int8 de esa máquina
-   (38.330 tokens → 1,29 GB). El integrador debe dimensionar su presupuesto a
-   partir de esa tasa para SU cuantización y su contexto esperado; el guard de la
-   librería protege el disco, no al consumidor de un bloque más grande que su
-   presupuesto. En la fase 9, el motor del ancla se colgó intentando aparcar ~150k
-   tokens (~5 GB > su presupuesto, 1,2 GB de VRAM libres) y se autoabortó por su
-   watchdog; la causa exacta (cableado vs. motor) está en curso de atribución, y
-   una política de longitud máxima de conversación journalizada es la mitigación
-   honesta mientras tanto. Esto se une al hallazgo 3: la política de tamaño de
-   delta y la de entrada completa comparten la misma cota.
+   es un RANGO, no un número: 25,7–33,8 KB/token con la caché KV cuantizada a int8
+   de esa máquina (38.330 tokens → 1,29 GB; 79.388 tokens → 2,04 GB). El integrador
+   debe dimensionar su presupuesto a partir de ese rango para SU cuantización y su
+   contexto esperado; el guard de la librería protege el disco, no al consumidor de
+   un bloque más grande que su presupuesto. En la fase 9, el motor del ancla se colgó
+   dos veces intentando aparcar ~150k tokens bajo presupuesto 4096 MiB y se autoabortó
+   por su watchdog; la atribución sigue abierta (el presupuesto ampliado a 8192 y un
+   aparcado de 79.388 tokens en 3,9 s lo dejan acotado al tamaño grande, no a la
+   ruta), y una política de longitud máxima de conversación journalizada es la
+   mitigación honesta mientras tanto. Esto se une al hallazgo 3: la política de
+   tamaño de delta y la de entrada completa comparten la misma cota.
 
 ## Invasividad
 
@@ -122,6 +156,8 @@ El cableado y la vida real (fases 8–9) se re-auditan desde el espacio del
 ejercicio: construir el binario del ancla con `STRATA_KVJ_WIRING=ON` (rama local
 `local/kvjournal-exercise`, commits `afe1304` + `c0516ba`, nunca se empuja a un
 remoto ajeno); lanzar `ab/run-strata-kvj-ab.sh`; comprobar en el log del engine
-`grep "kv-journal wiring\|parked \|restored \|stall report"`. La evidencia de disco
-de la fase 9 (`stage-0.bin` de 1,29 GB) se conserva a propósito en el directorio
-del ejercicio.
+`grep -nE "kv-journal wiring|parked |restored |stall report"`. La evidencia de disco
+de la fase 9 (entradas de 1,29/2,04/1,19 GB) se conserva a propósito en el
+directorio del ejercicio. Las comprobaciones del día 2 sobre el fuente del paquete:
+`conversation_prefix` (semántica de match) en `include/strata/core/conversation_cache.hpp`;
+descartes de apertura en `conversation_disk.hpp` y `conversation_disk_index.hpp`.

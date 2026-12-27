@@ -12,7 +12,7 @@ the usual auditable pointers.
   recomputation and whole-image via session files.
 - Everything written stays out of `origin`: zero changes to engine sources.
 
-## Result by phases (1–8 green; 9 in progress)
+## Result by phases (1–8 green; 9 functionally closed)
 
 | Phase | What it demonstrates | Proof |
 |---|---|---|
@@ -24,13 +24,13 @@ the usual auditable pointers.
 | Measurement | incremental chain vs whole image per turn | table below |
 | Portability | repeat adapter+flow against `v0.2.44` | `ConversationKv` block identical between anchors; adapter unchanged; `KVJ-FLOW-OK` |
 | Wiring+smoke | the wiring module (`STRATA_KVJ_WIRING=ON`, optional) hooks the package into the anchor's real open/save/load path and the HIP binary works across processes | run1 `parked 82 tokens in 73.8 ms`, journal writes 119,350,312 B; run2 in a fresh process `restored 82 tokens from the journal`, prompt `84 = 82 reused + 2 read`; `kvj_wire_test` `WIRE-OK` |
-| Live use (in progress) | the wired anchor runs as real production and the park→disk→restart→restore cycle happens under normal use | numbers below; one unattributed hang when parking ~150k tokens |
+| Live use (functionally closed) | the wired anchor runs as real production; the park→disk→restart→restore cycle happens under normal use, and a 79,388-token entry was restored after a process restart and after an engine crash | numbers below (§13 of the exercise space); one hang while parking ~150k still to attribute |
 
 ## Measurements (clean window; synthetic geometry as in `measurements/2026-12-26-chain-restore.txt`; persistence ≠ inference, no model)
 
 Shape: 2048-token prompt + 7 decode turns of 128 (total 2944), two stages.
 These figures compare paths against each other; real absolute sizes come from the
-Live-use table below (≈33.8 KB/token with int8 KV on that machine).
+Live-use table below (a 26–34 KB/token range with int8 KV on that machine).
 
 | path | write per turn | steady-state disk | restore (median of 7 reps) |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Live-use table below (≈33.8 KB/token with int8 KV on that machine).
 - Steady-state disk matches because the library supersedes covered entries on every
   `store()`; the metric that distinguishes the paths is per-turn write traffic.
 
-## Live use (phase 9, in progress; the wired anchor running as real production with the real model)
+## Live use (phase 9, functionally closed; the wired anchor running as real production with the real model)
 
 Setup: the anchor binary with `STRATA_KVJ_WIRING=ON` serves on the real machine
 (same port and flags as normal production, one arm at a time), with the package's
@@ -67,6 +67,35 @@ replacing the conversation, or eviction at a cap), not when stopping the server.
 The restore at a new process start is what turns the journal into persistence
 usable across restarts.
 
+### Day 2: the big entry, restored across processes and after a crash
+
+With the budget raised to 8192 MiB: a real 79,388-token conversation was parked
+(`parked 79388 tokens in 3928.7 ms`, 2.04 GB in the package's store) and, after a
+process restart, `restored 79388 tokens from the journal in 0.1 ms` plus loading
+into the engine's cache in 90 ms (1.21 GB from page cache, ≈13 GB/s); the next
+request paid only the new suffix: `prompt 86526 tokens = 79388 reused + 7138 read
+in 5131 ms`, ~21 s saved versus repaying the whole prefix. The same mechanism
+salvaged a request after an engine self-abort (its watchdog) at 88k: `restored
+78793 … (checkpoint) in 75.3 ms`, and the retry paid only 9,687 tokens in 5.8 s.
+Two important limits, both checked in the package's source:
+
+- **The engine restores from its own parked RAM first**: with the process alive the
+  journal never intervenes (not one line of it in the log) and the cost equals
+  recomputing. Its value appears only where RAM is lost: a restart or a crash.
+- **Matching is all-or-nothing on the complete prefix** (`conversation_prefix`): an
+  entry serves a prompt that contains it entire, as an exact prefix; there is no
+  partial match. Two different conversations sharing a long prefix cannot serve each
+  other entries longer than their divergence. With chain segments (v2) every
+  boundary is a queryable checkpoint: that is what would make reuse of shared
+  prefixes practical (see finding 4).
+
+Size per token is not constant: 25.7 KB/token on the 79,388-token entry versus
+33.8 on the 38,330-token one (same machine, same quantization). The honest bound
+for sizing budgets is a range (26–34 KB/token here), not a single number. The hang
+while parking ~150k remains to be attributed (two reproductions under a 4096 MiB
+budget; a third observed hang, this time prefilling 88k with the engine exhausting
+system RAM, had a different signature and did not involve the wiring).
+
 ## Findings for v0.2
 
 1. **Published name collision**: the installed `strata/core/*` headers share paths and
@@ -87,15 +116,21 @@ usable across restarts.
    full `store()`): the exercise's wiring hit this trap on its very first
    production-sized entry and had to probe `segment_path(serial, stage, 0)` and
    read one segment per stage. For v0.2 this is primary, not an edge case: either
-   `find()` fills `chain` with one segment per stage, or `stages()` is exposed.
+   `find()` fills `chain` with one segment per stage, or `stages()` is exposed. A
+   second reason comes from Live-use day 2: `best()` matches all-or-nothing on the
+   complete prefix (`conversation_prefix`), so the chain's fine boundaries are the
+   only thing that could make a prefix shared between different conversations
+   reusable; with whole entries, reuse across new sessions is impossible by construction.
 5. **Per-entry size ceiling**: the real block scale measured in the Live-use phase
-   was ≈33.8 KB/token with that machine's int8-quantized KV (38,330 tokens →
-   1.29 GB). Integrators must size their budget from that rate for THEIR
+   is a RANGE, not a number: 25.7–33.8 KB/token with that machine's int8-quantized
+   KV (38,330 tokens → 1.29 GB; 79,388 tokens → 2.04 GB). Integrators must size
+   their budget from that range for THEIR
    quantization and expected context; the library's guard protects the disk, not
    the consumer from a block larger than its own budget. In the live phase the
-   anchor engine hung trying to park ~150k tokens (~5 GB > its budget, 1.2 GB
-   VRAM free) and aborted itself via its watchdog; the exact cause (wiring vs.
-   engine) is still being attributed, and a maximum-length policy for journaled
+   anchor engine hung twice trying to park ~150k tokens under a 4096 MiB budget and
+   aborted itself via its watchdog; attribution is open (with the budget raised to
+   8192 MiB a 79,388-token park ran in 3.9 s, which bounds the fault to large
+   sizes, not to the path), and a maximum-length policy for journaled
    conversations is the honest mitigation meanwhile. This joins finding 3: delta
    sizing and whole-entry sizing share the same ceiling.
 
@@ -117,5 +152,8 @@ The wiring and live-use phases (8–9) are re-audited from the exercise space: b
 the anchor binary with `STRATA_KVJ_WIRING=ON` (local branch
 `local/kvjournal-exercise`, commits `afe1304` + `c0516ba`, never pushed to a foreign
 remote); start `ab/run-strata-kvj-ab.sh`; check the engine log with
-`grep "kv-journal wiring\|parked \|restored \|stall report"`. The phase 9 on-disk
-evidence (the 1.29 GB `stage-0.bin`) is deliberately kept in the exercise directory.
+`grep -nE "kv-journal wiring|parked |restored |stall report"`. The phase 9 on-disk
+evidence (entries of 1.29/2.04/1.19 GB) is deliberately kept in the exercise
+directory. Day-2 source checks: `conversation_prefix` (match semantics) in
+`include/strata/core/conversation_cache.hpp`; open-time discards in
+`conversation_disk.hpp` and `conversation_disk_index.hpp`.

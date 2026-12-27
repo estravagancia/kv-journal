@@ -306,3 +306,19 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   vuelto a compilar nada (solo docs) — lo dice la ausencia de cambios en `src/`,
   no una ejecución de hoy.
 - El plan para v0.2 prioriza `chain`/`stages()` tras la experiencia de la fase 9.
+
+### Documentación: fase 9, día 2 (27-12 tarde; solo docs)
+
+- `docs/INTEGRATION-EXERCISE.md` (+ `.en`): subsección «Día 2» en Vida real:
+  aparcado de 79.388 tokens en 3,9 s; restauración entre procesos (`restored 79388
+  from the journal in 0.1 ms` + carga al motor 90 ms; `86526 = 79388 reused + 7138
+  read in 5131 ms`, ~21 s ahorrados); el journal salvó el reintento tras el
+  autoaborto del motor a 88k. Dos límites comprobados en fuente: el motor restaura
+  primero desde su RAM (el journal solo gana donde la RAM se pierde: reinicio o
+  crash) y el match es todo-o-nada del prefijo completo (`conversation_prefix`).
+- Hallazgo 4 ampliado: las fronteras de la cadena son lo único que habilitaría el
+  reuso de prefijos compartidos entre conversaciones distintas. Hallazgo 5
+  corregido a RANGO 26–34 KB/token (25,7 en la entrada de 79.388 vs 33,8 en la de
+  38.330; misma máquina y cuantización).
+- `docs/STATUS.md`: fase 9 a «funcionalmente cerrada». Sin cambios de código:
+  versión y API siguen en `v0.1.3`.
