@@ -52,6 +52,13 @@ personalizada, no del Strata original.
   mitad de la base con ese valor: la guarda está en `extensible()`
   (`src/internal/core/conversation_disk.hpp:309`), la sonda de elegibilidad que `append`
   llama antes de aceptar la captura.
+- **Mezclar versiones sobre el mismo directorio**: una entrada que declare prefijos
+  compartidos (`shared_prefixes`) se escribe con índice `STKVIX3`/`STKVIX4`. Un motor con
+  la librería `v0.1.*` la descarta y **la borra** (`discard … different model/build/
+  configuration`); con `v0.2.*` en adelante se conserva en `quarantine-*` sin usarse.
+  Sondeado 27-12 compilando el mismo programa contra cada versión (docs/PREFIX-REUSE.md
+  §4ter). Regla práctica: no compartir un directorio de journal entre `v0.1.*` y
+  `v0.3.0`+; si hace falta, usa namespaces separados (`Options::name_space`).
 - **Journal**: los deltas solo acumulan hasta la mitad de la base; una base
   pequeña con un delta grande compacta (reescribe) en vez de journalizar. En
   producción el motor lo resuelve con la política de disco; en la biblioteca es

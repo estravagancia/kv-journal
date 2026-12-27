@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <stdexcept>
 #include <string>
+#include <algorithm>
 #if defined(__linux__)
 #include <fcntl.h>
 #include <sys/file.h>
@@ -63,6 +64,10 @@ public:
         // journal-kv: per stage, its segment chain.  Empty for an entry written whole by store() (v1
         // index, one complete file per stage); non-empty once appends turned it into a journal entry.
         std::vector<std::vector<Segment>> chain;
+        // P1-b: lengths of prefixes this entry shares with OTHER conversations, ascending. A
+        // length is enough because it is a prefix of live.ids, which the index already stores,
+        // so a boundary costs 8 bytes instead of a whole checkpoint. Written only in a v3 index.
+        std::vector<int64_t> shared;
         std::filesystem::path dir;
         bool journal() const { return !chain.empty(); }
     };
@@ -72,7 +77,8 @@ public:
     ConversationDiskCache& operator=(const ConversationDiskCache&) = delete;
     ~ConversationDiskCache() { close(); }
     bool open(const std::string& root, uint64_t budget, int64_t min_tokens, std::string& error,
-              bool persistent = false, uint64_t compatibility = 0, uint64_t max_tokens = 1048576) {
+              bool persistent = false, uint64_t compatibility = 0, uint64_t max_tokens = 1048576,
+              size_t max_shared = 16, int64_t min_shared_spacing = 1024) {
         close();
         if (root.empty() || !budget) return true;
 #if defined(__linux__)
@@ -101,6 +107,8 @@ public:
             fs::permissions(run_, fs::perms::owner_all);
             if (!persistent_) std::filesystem::remove_all(staging_path());
             budget_ = budget; min_tokens_ = min_tokens;
+            max_shared_ = max_shared > 64 ? 64 : max_shared;         // the read side refuses more
+            min_shared_spacing_ = min_shared_spacing < 1 ? 1 : min_shared_spacing;
             if (persistent_) {
                 disk_index::sync_dir(base);
                 recover();
@@ -136,6 +144,14 @@ public:
             };
             consider(e.live, true);
             for (const auto& cp : e.checkpoints) consider(cp, false);
+            // P1-b: length-only shared prefixes. Valid because they are prefixes of live.ids,
+            // which the index stores; same rule as a checkpoint - the query must be strictly
+            // longer than the boundary, its last token opens the next verify window.
+            for (const auto n : e.shared) {
+                if (n <= m.tokens || n <= 0 || (size_t)n >= ids.size() || (size_t)n > e.live.ids.size()) continue;
+                if (!std::equal(e.live.ids.begin(), e.live.ids.begin() + (size_t)n, ids.begin())) continue;
+                m = {e.serial, n, false}; last = e.used;
+            }
         }
         return m;
     }
@@ -156,14 +172,37 @@ public:
         }
     }
     void set_prefer_keep(std::function<bool(const Entry&)> keep) { prefer_keep_ = std::move(keep); }
-    bool contains(const std::vector<int32_t>& ids, const std::vector<ConversationImageKey>& imgs,
-                  const std::vector<ConversationCheckpoint>& checks, bool cvec) {
+    // P1-b: normalize the boundary lengths a caller declares for this conversation. They are
+    // usable without storing their ids because they are prefixes of live.ids, which the index
+    // already records; what must be bounded is how many, so a long conversation cannot
+    // re-grow the index this feature exists to keep small.
+    std::vector<int64_t> normalise_shared(const std::vector<int64_t>& in, int64_t live_tokens) const {
+        std::vector<int64_t> all;
+        for (const auto n : in) if (n > 0 && n < live_tokens) all.push_back(n);
+        std::sort(all.begin(), all.end());
+        all.erase(std::unique(all.begin(), all.end()), all.end());
+        // Keep the deepest boundary, then the next one at least min_shared_spacing_ below it.
+        std::vector<int64_t> kept;
+        for (auto it = all.rbegin(); it != all.rend(); ++it)
+            if (kept.empty() || kept.front() - *it >= min_shared_spacing_) kept.insert(kept.begin(), *it);
+        if (kept.size() > max_shared_) kept.erase(kept.begin(), kept.end() - (ptrdiff_t)max_shared_);
+        if (kept.size() != all.size())
+            std::fprintf(stderr, "strata serve: persistent disk cache: shared prefixes trimmed %zu -> %zu"
+                               " (spacing %lld, cap %zu)\n", all.size(), kept.size(),
+                         (long long)min_shared_spacing_, max_shared_);
+        return kept;
+    }
+    Entry* entry_for(const std::vector<int32_t>& ids, const std::vector<ConversationImageKey>& imgs,
+                     const std::vector<ConversationCheckpoint>& checks, bool cvec) {
         const auto* cp = session_checkpoint(checks);
         for (auto& e : entries_) if(e.cvec==cvec && e.live.ids==ids && e.live.imgs==imgs &&
             ((!cp && e.checkpoints.empty()) || (cp && e.checkpoints.size()==1 &&
-             e.checkpoints[0].ids==cp->ids && e.checkpoints[0].imgs==cp->imgs))) {
-            touch(e.serial); return true;
-        }
+             e.checkpoints[0].ids==cp->ids && e.checkpoints[0].imgs==cp->imgs))) return &e;
+        return nullptr;
+    }
+    bool contains(const std::vector<int32_t>& ids, const std::vector<ConversationImageKey>& imgs,
+                  const std::vector<ConversationCheckpoint>& checks, bool cvec) {
+        if (auto* e = entry_for(ids, imgs, checks, cvec)) { touch(e->serial); return true; }
         return false;
     }
     void erase(uint64_t serial, const char* reason) {
@@ -207,9 +246,16 @@ public:
     bool store(const std::vector<int32_t>& ids, const std::vector<ConversationImageKey>& imgs,
                const std::vector<ConversationCheckpoint>& checks, bool cvec, size_t stages, uint64_t estimate,
                const std::function<bool(const std::string&, size_t, size_t&, std::string&)>& writer,
-               std::string& error, bool mirror = false) {
+               std::string& error, bool mirror = false, std::vector<int64_t> shared = {}) {
         if (!enabled() || (!mirror && !wants(ids.size()))) return false;
-        if (persistent_ && contains(ids, imgs, checks, cvec)) return true;
+        if (!shared.empty()) shared = normalise_shared(shared, (int64_t)ids.size());
+        if (persistent_ && contains(ids, imgs, checks, cvec)) {
+            // Re-parking the same conversation rewrites nothing, but its shared head can be
+            // declared after the first park: update the boundary list in place then.
+            if (!shared.empty())
+                if (auto* e = entry_for(ids, imgs, checks, cvec)) { e->shared = shared; write_index(*e); }
+            return true;
+        }
         std::filesystem::path pending;
         try {
             // The index this entry ends with records ids at 4 bytes each plus one session checkpoint, and it is
@@ -223,6 +269,7 @@ public:
                     probe.checkpoints.emplace_back();
                     probe.checkpoints.back().ids = cp->ids; probe.checkpoints.back().imgs = cp->imgs;
                 }
+                probe.shared = shared;   // the index size depends on it: include it in the reservation
                 // Only value-bearing fields (serial, used, files.size, bytes) differ from the real index, and
                 // their widths are constant, so this size is exact; +64 covers any format drift.
                 estimate += index_bytes(probe).size() + 64;
@@ -233,6 +280,7 @@ public:
             if (const auto* cp = session_checkpoint(checks)) {
                 e.checkpoints.emplace_back(); e.checkpoints.back().ids = cp->ids; e.checkpoints.back().imgs = cp->imgs;
             }
+            e.shared = shared;
             pending = run_ / std::to_string(e.serial);
             if (!std::filesystem::create_directory(pending)) throw std::runtime_error("cache entry directory exists");
             std::filesystem::permissions(pending,std::filesystem::perms::owner_all); e.dir = pending;
@@ -338,9 +386,10 @@ public:
                        int64_t from_tokens, const std::vector<std::pair<int64_t, int64_t>>& rows,
                        uint64_t estimate,
                        const std::function<bool(const std::string&, size_t, size_t&, std::string&)>& writer,
-                       std::string& error, bool mirror = false) {
+                       std::string& error, bool mirror = false, std::vector<int64_t> shared = {}) {
         if (!enabled() || (!mirror && !wants(ids.size()))) return false;
         if (persistent_ && contains(ids, imgs, checks, cvec)) return true;
+        if (!shared.empty()) shared = normalise_shared(shared, (int64_t)ids.size());
         Entry* p = nullptr;
         for (auto& e : entries_) if (e.serial == base_serial) p = &e;
         if (!p) { error = "journal base entry is gone"; return false; }
@@ -402,6 +451,9 @@ public:
                 next.checkpoints.emplace_back();
                 next.checkpoints.back().ids = cp->ids; next.checkpoints.back().imgs = cp->imgs;
             }
+            // An append may declare the shared head of the conversation it extends; the
+            // boundaries a whole write stored stay unless this call names new ones.
+            if (!shared.empty()) next.shared = shared;
             next.used = ++clock_;
             uint64_t total = persistent_ ? index_bytes(next).size() : 0;
             for (const auto& st : next.chain) for (const auto& seg : st) total += seg.bytes;
@@ -537,6 +589,8 @@ private:
     // chain); the default path keeps the v1 bytes exactly as before.
     static constexpr uint64_t index_magic_v1 = 0x31584944564b5453ull;
     static constexpr uint64_t index_magic_v2 = 0x00325849564b5453ull;   // "STKVIX2"
+    static constexpr uint64_t index_magic_v3 = 0x00335849564b5453ull;   // "STKVIX3"
+    static constexpr uint64_t index_magic_v4 = 0x00345849564b5453ull;   // "STKVIX4"
     static constexpr size_t journal_max_segments = 32;                  // compact at 33
     static constexpr int64_t journal_page = 4;                          // one KV page = qsa_real_shapes().page_size
     static const ConversationCheckpoint* session_checkpoint(const std::vector<ConversationCheckpoint>& checks) {
@@ -556,19 +610,25 @@ private:
 #endif
         budget_ = bytes_ = serial_ = clock_ = guarded_ = 0;
         persistent_ = false; prefer_keep_ = {};
+        max_shared_ = 16; min_shared_spacing_ = 1024;
     }
     std::vector<uint8_t> index_bytes(const Entry& e) const {
         disk_index::Codec c;
-        const bool v2 = !e.chain.empty();
-        c.put(v2 ? index_magic_v2 : index_magic_v1);
+        const bool chain = !e.chain.empty();
+        const bool shared = !e.shared.empty();
+        // The magic states which records follow, as v1/v2 already do: v3 adds the shared-prefix
+        // record, v4 that record and the journal chain. Without boundaries the bytes stay v1/v2,
+        // so an entry that does not use the feature stays readable by a library predating it.
+        c.put(shared ? (chain ? index_magic_v4 : index_magic_v3) : (chain ? index_magic_v2 : index_magic_v1));
         c.put(compatibility_); c.put(e.serial); c.put(e.used);
         c.put(e.cvec ? 1 : 0); c.put(e.files.size()); c.put(e.bytes);
         c.checkpoint(e.live); c.put(e.checkpoints.size());
         for(const auto& cp:e.checkpoints)c.checkpoint(cp);
-        if (v2) for (const auto& stage : e.chain) {
+        if (chain) for (const auto& stage : e.chain) {
             c.put(stage.size());
             for (const auto& seg : stage) { c.put((uint64_t)seg.row_base); c.put((uint64_t)seg.cells); c.put(seg.bytes); }
         }
+        if (shared) { c.put(e.shared.size()); for (const auto n : e.shared) c.put((uint64_t)n); }
         c.put(disk_index::hash(c.b,c.b.size()));return std::move(c.b);
     }
     disk_index::WriteStatus write_index(const Entry& e) const {
@@ -596,7 +656,7 @@ private:
                 c.at=c.b.size()-8;const auto checksum=c.get();c.b.resize(c.b.size()-8);c.at=0;
                 if(disk_index::hash(c.b,c.b.size())!=checksum)throw std::runtime_error("index checksum");
                 const auto magic=c.get();
-                if(magic!=index_magic_v1 && magic!=index_magic_v2)
+                if(magic!=index_magic_v1 && magic!=index_magic_v2 && magic!=index_magic_v3 && magic!=index_magic_v4)
                     throw std::runtime_error("different model/build/configuration");
                 // kv-journal F2: an entry from another model/build/configuration is not used by this
                 // open, but it is NOT deleted: it stays on disk for the build that wrote it.  Reserve
@@ -612,7 +672,8 @@ private:
                     std::fprintf(stderr,"strata serve: persistent disk cache: skip %s (different model/build/configuration), kept on disk\n",name.c_str());
                     continue;
                 }
-                const bool v2=magic==index_magic_v2;
+                const bool chain=magic==index_magic_v2||magic==index_magic_v4;
+                const bool has_shared=magic==index_magic_v3||magic==index_magic_v4;
                 Entry e;e.serial=c.get();e.used=c.get();const auto mode=c.get();const auto stages=c.get();e.bytes=c.get();
                 if(!e.serial || e.serial==UINT64_MAX || e.used==UINT64_MAX || mode>1 || stages<1 || stages>8 ||
                    item.path().filename()!=std::to_string(e.serial))throw std::runtime_error("index geometry");
@@ -620,7 +681,7 @@ private:
                 if(e.live.ids.empty())throw std::runtime_error("empty entry");
                 auto n=c.get();if(n>1)throw std::runtime_error("index checkpoint count");e.checkpoints.resize((size_t)n);
                 for(auto& cp:e.checkpoints)c.checkpoint(cp,max_tokens_);
-                if(v2) {
+                if(chain) {
                     e.chain.resize(stages);
                     int64_t chain_extent = -1;   // the writer ends every stage at the same extent: check it here too
                     for(size_t k=0;k<stages;++k) {
@@ -646,11 +707,21 @@ private:
                         else if(end!=chain_extent) throw std::runtime_error("journal stages disagree on the extent");
                     }
                 }
+                if(has_shared) {                     // P1-b: boundary lengths, ascending
+                    const auto count=c.get();
+                    if(count<1 || count>64)throw std::runtime_error("shared prefix count");
+                    int64_t previous=0;
+                    for(uint64_t i=0;i<count;++i) {
+                        const int64_t n=(int64_t)c.get();
+                        if(n<=previous || n>=(int64_t)e.live.ids.size())throw std::runtime_error("shared prefix length");
+                        previous=n;e.shared.push_back(n);
+                    }
+                }
                 if(c.at!=c.b.size())throw std::runtime_error("trailing disk index bytes");
                 uint64_t total=index_size;
                 std::vector<std::string> committed{e.dir/"index.bin"};
                 for(size_t k=0;k<stages;++k) {
-                    const auto segs=v2?e.chain[k].size():1;
+                    const auto segs=chain?e.chain[k].size():1;
                     for(size_t i=0;i<segs;++i) {
                         auto path=e.dir/(i==0?"stage-"+std::to_string(k)+".bin"
                                               :"stage-"+std::to_string(k)+"-seg"+std::to_string(i)+".bin");
@@ -658,7 +729,7 @@ private:
                         if(::lstat(path.c_str(),&part)||!S_ISREG(part.st_mode)||part.st_nlink!=1||part.st_uid!=::getuid()||
                            (part.st_mode&0022)||part.st_size<=0 || (uint64_t)part.st_size>UINT64_MAX-total)
                             throw std::runtime_error("missing/invalid stage file");
-                        if(v2 && (uint64_t)part.st_size!=e.chain[k][i].bytes)
+                        if(chain && (uint64_t)part.st_size!=e.chain[k][i].bytes)
                             throw std::runtime_error("journal segment size");
                         total+=(uint64_t)part.st_size;committed.push_back(path.string());
                         if(i==0)e.files.push_back(path.string());
@@ -671,7 +742,7 @@ private:
                        std::find(committed.begin(),committed.end(),file.path().string())!=committed.end()) continue;
                     // A cut between the segment rename and the index rewrite leaves files the index does not
                     // list: drop them, the committed chain stays whole.
-                    if(v2 && name.rfind("stage-",0)==0 && name.find("-seg")!=std::string::npos) {
+                    if(chain && name.rfind("stage-",0)==0 && name.find("-seg")!=std::string::npos) {
                         std::error_code ec;fs::remove(file.path(),ec);
                         std::fprintf(stderr,"strata serve: persistent disk cache: dropped uncommitted segment %s\n",name.c_str());
                         continue;
@@ -700,6 +771,11 @@ private:
     bool persistent_ = false;
     uint64_t compatibility_ = 0, max_tokens_ = 1048576;
     std::function<bool(const Entry&)> prefer_keep_;
+    // P1-b caps, set in open(): at most max_shared_ boundaries per entry, each at least
+    // min_shared_spacing_ tokens from the next one. A long conversation could otherwise
+    // declare thousands and re-grow the index this feature keeps cheap.
+    size_t max_shared_ = 16;
+    int64_t min_shared_spacing_ = 1024;
     int lock_ = -1;
     std::filesystem::path run_;
     std::vector<Entry> entries_;

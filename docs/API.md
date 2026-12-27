@@ -21,9 +21,17 @@ estable: puede cambiar hasta una 1.0 que se anuncie como tal.
   preguntas): al guardar, la biblioteca prefiere esa frontera a un checkpoint más
   profundo que solo sirve a la conversación que lo generó. Es una marca de
   ejecución, como el `pin` del motor: **no se escribe en disco**; lo que queda es la
-  frontera que eligió. Una entrada sigue guardando **una sola** frontera; tener un
-  conjunto acotado es el paso siguiente (`docs/PREFIX-REUSE.md`, P1-b).
+  frontera que eligió. Para un conjunto acotado de fronteras por entrada usa
+  `Snapshot::shared_prefixes` (punto siguiente).
   Comportamiento fijado por test: `kv_journal_prefix_test`.
+- `Snapshot::shared_prefixes`: longitudes de prefijos compartidos con **otras**
+  conversaciones (cada una es prefijo de `live.ids`). El índice solo guarda las longitudes,
+  así que el coste es 8 B por frontera. `best()` devuelve la frontera más larga que quepa en
+  la consulta y se restaura con `merged_chain(cache, serial, id, out, err, to_rows=n)`.
+  `Options::max_shared_prefixes` (16) y `Options::min_shared_spacing` (1024) deciden cuáles
+  se conservan (siempre la más profunda; luego la siguiente al menos `min_shared_spacing`
+  por debajo, hasta `max_shared_prefixes`). Sin fronteras, el índice conserva los bytes
+  v1/v2; con ellas usa `STKVIX3`/`STKVIX4`, que las versiones `v0.1.*` no saben leer.
 - `Snapshot`: `geometry` (18 enteros), `layer_lo`, `layer_hi`, `live`
   (checkpoint más reciente), `checkpoints`, `kv` (capas principales y luego la
   de borrador), `cvec`, y `stage_images` (stages adicionales escritos como

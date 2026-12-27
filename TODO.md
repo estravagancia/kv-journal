@@ -210,15 +210,25 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
       de 38 → en disco queda 38 y un chat nuevo que comparte 16 hace `tokens=0`
       (`/tmp/opencode/kvj-pin-probe.cpp`). Mismo código en el árbol de producción de esta
       caja (`~/Strata-upstream`), así que allí el reuso vive solo mientras vive el proceso.
-      Dos pasos en `docs/PREFIX-REUSE.md`: **P1-a HECHA 27-12** (sin publicar):
-      `session_checkpoint` delega en `session_deepest_checkpoint` y `Checkpoint` gana el
-      campo `shared` (aditivo, sin cambio de formato). `ctest` 18/18 con
-      `kv_journal_prefix_test`; sonda `tools/pin_policy_probe.cpp` (antes `len=38`, chat
-      nuevo `tokens=0`; ahora `len=16`, chat nuevo `tokens=16`). Queda **P1-b**: hasta `k`
-      fronteras como longitudes (`STKVIX3` → `v0.3.0`), con arte previo ya registrado en
-      `~/Strata-upstream/.opencode/memory/archive/2026-12-e.md` (`ik_llama.cpp #3215` «lcp»)
-      y `archive/piezas/pieza4-kv-elastico.md`. Falta la decisión del usuario sobre el orden
-      y el `k`.
+       Dos pasos en `docs/PREFIX-REUSE.md`: **P1-a HECHA y PUBLICADA en `v0.2.1`**:
+       `session_checkpoint` delega en `session_deepest_checkpoint` y `Checkpoint` gana el
+       campo `shared` (aditivo, sin cambio de formato). `ctest` 18/18 con
+       `kv_journal_prefix_test`; sonda `tools/pin_policy_probe.cpp` (antes `len=38`, chat
+       nuevo `tokens=0`; ahora `len=16`, chat nuevo `tokens=16`). **P1-b HECHA 27-12, sin
+       publicar (abrira `v0.3.0`)**: `Snapshot::shared_prefixes` admite varias fronteras
+       por entrada, guardadas como longitudes (8 B; cada una es prefijo de `live.ids`,
+       que el indice ya guarda), con indice `STKVIX3` (solo fronteras) o `STKVIX4`
+       (fronteras + cadena de journal); sin fronteras los bytes siguen siendo v1/v2
+       (matriz `tools/xver` reproducida tras el cambio, `total=cf75faddb2292c28`).
+       `Options::{max_shared_prefixes=16,min_shared_spacing=1024}` acotan al escribir
+       (`normalise_shared`). Test ampliado `kv_journal_prefix_test` (18/18, caso journal
+       incluido). Compatibilidad medida: un lector `v0.1.*` borra la entrada; `v0.2.*`
+       la conserva en `quarantine-*` (docs/PREFIX-REUSE.md, seccion 4ter).
+       Pendiente: publicar `v0.3.0`; payoff en el adaptador
+       (`~/kv-journal-strata-integration/adapter/kv_adapter.cpp` copie `pinned` -> `shared`)
+       y medir el reuso real en ventana limpia. Arte previo registrado en
+       `~/Strata-upstream/.opencode/memory/archive/2026-12-e.md` (`ik_llama.cpp #3215`
+       «lcp») y `archive/piezas/pieza4-kv-elastico.md`.
 - [ ] P2 — política explícita de tamaño máximo de conversación en el cableado,
       dimensionada por RAM disponible y representación KV (no solo por presupuesto de
       disco): la cota medida de KV en frío es 26–34 KB/token (ojo: payload, no el pico

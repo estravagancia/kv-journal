@@ -5,6 +5,20 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-27
 
+### Sin publicar (trabajo en curso, hacia `v0.3.0`)
+
+- **Varias fronteras por entrada (P1-b)**: `Snapshot::shared_prefixes` lista longitudes de
+  prefijos compartidos con otras conversaciones; el índice guarda solo las longitudes
+  (8 B por frontera, no un checkpoint). Magia nueva `STKVIX3` (fronteras sin cadena) y
+  `STKVIX4` (fronteras + cadena de journal); sin fronteras los bytes siguen siendo v1/v2.
+  `Options::max_shared_prefixes` (16) y `Options::min_shared_spacing` (1024) acotan qué
+  fronteras se conservan, con aviso `shared prefixes trimmed N -> M`. `best()` las
+  considera; se restauran con `merged_chain(..., to_rows=n)`. `append()` puede redeclararlas.
+  Test ampliado `kv_journal_prefix_test` (18/18), con el caso de journal.
+  **Compatibilidad**: un lector `v0.1.*` ante una entrada con fronteras la **borra**
+  (`discard …`); `v0.2.*` la **conserva** en `quarantine-*`. Medido con una sonda compilada
+  contra cada versión; detalle en `docs/PREFIX-REUSE.md` §4ter.
+
 ### Publicación `v0.2.1` (etiqueta anotada; solo aditivo: API y formato sin romper)
 
 - **Frontera compartida respetada al aparcar (P1-a)**: `Checkpoint` tiene un campo

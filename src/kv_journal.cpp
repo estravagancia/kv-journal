@@ -253,7 +253,8 @@ bool DiskCache::open(const std::string& root, const Options& options, std::strin
         }
     }
     return impl_->cache.open(effective_root, options.budget, options.min_tokens, error, options.persistent,
-                             options.compatibility, options.max_tokens);
+                             options.compatibility, options.max_tokens, options.max_shared_prefixes,
+                             options.min_shared_spacing);
 }
 
 void DiskCache::close() { impl_ = std::make_unique<Impl>(); }
@@ -329,7 +330,7 @@ bool DiskCache::store(const Snapshot& snapshot, const Identity& identity, uint64
             if (!ok && why.empty()) why = "kv_journal: session file write failed";
             return ok;
         },
-        error, mirror);
+        error, mirror, snapshot.shared_prefixes);
 }
 
 bool DiskCache::append(uint64_t base_serial, int64_t from_tokens,
@@ -362,7 +363,7 @@ bool DiskCache::append(uint64_t base_serial, int64_t from_tokens,
             if (!ok && why.empty()) why = "kv_journal: session file write failed";
             return ok;
         },
-        error, mirror);
+        error, mirror, delta.shared_prefixes);
 }
 
 void DiskCache::touch(uint64_t serial) { impl_->cache.touch(serial); }

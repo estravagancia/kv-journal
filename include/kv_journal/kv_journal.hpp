@@ -51,6 +51,13 @@ struct Snapshot {
     std::vector<Checkpoint> checkpoints;
     std::vector<KvLayer> kv; // main layers followed by the draft layer
     bool cvec = true;
+    // Prefix lengths of this conversation that OTHER conversations share (the end of a
+    // system prompt, a document many queries branch from): each one is a prefix of
+    // `live.ids`, so a boundary costs 8 bytes in the index instead of a stored checkpoint,
+    // and another conversation that starts the same way can resume from it after a restart.
+    // `Options` bounds how many are kept and how far apart they must be. Restore one with
+    // `merged_chain(..., to_rows = length)`. See docs/PREFIX-REUSE.md.
+    std::vector<int64_t> shared_prefixes;
     // Additional layer-split stages, written as separate stage files.
     std::vector<Snapshot> stage_images;
 };
@@ -97,6 +104,12 @@ public:
         bool persistent = false;
         uint64_t compatibility = 0;
         uint64_t max_tokens = 1048576;
+        // Bounds for Snapshot::shared_prefixes (docs/PREFIX-REUSE.md): at most this many
+        // boundaries per entry, and each kept one at least this many tokens from the next
+        // (the deepest is always kept first, then the next one at least `min_shared_spacing`
+        // above it). Both are write-time policy: they never invalidate an entry.
+        size_t max_shared_prefixes = 16;
+        int64_t min_shared_spacing = 1024;
         // Optional namespace: isolates this cache under <root>/namespaces/<name>
         // with its own lock, index and entries, so several consumers/arms can
         // share a parent directory without discarding each other's cache.

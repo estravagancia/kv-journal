@@ -136,9 +136,41 @@ antes (v0.2.0):  persistado: 1 checkpoint(s)  len=38 pinned=0   → chat nuevo: 
 ahora:           persistado: 1 checkpoint(s)  len=16 pinned=0   → chat nuevo: tokens=16
 ```
 
-Lo que **no** cambia con P1-a: sigue habiendo **una sola** frontera por entrada. El test lo
-fija: con dos fronteras marcadas gana la más profunda y una consulta que comparte una
-longitud intermedia no obtiene nada. Eso es P1-b (`STKVIX3`, `v0.3.0`).
+Lo que **no** cambia con P1-a: sigue habiendo **una sola** frontera por entrada (la
+siguiente sección la convierte en varias).
+
+## 4ter. P1-b aplicada (27-12, sin publicar; abrirá `v0.3.0`)
+
+Varias fronteras por entrada, **como longitudes** (`Snapshot::shared_prefixes` +
+`Options::{max_shared_prefixes,min_shared_spacing}`):
+
+- El registro del índice son solo las longitudes (`int64` cada una, ascendentes). Es
+  correcto porque una frontera es prefijo de `live.ids`, que el índice ya guarda: 8 bytes
+  por frontera en vez de un checkpoint de `4 × longitud`. Medido con el test: una entrada de
+  24 tokens con fronteras usa 1016 B de fichero frente a 992 B sin fronteras (+24 B).
+- Magia explícita, como ya hace el par v1/v2: `STKVIX3` = fronteras sin cadena de journal,
+  `STKVIX4` = fronteras + cadena. Sin fronteras, los bytes siguen siendo v1/v2.
+- Límites al escribir (`normalise_shared`): la frontera más profunda siempre se queda; luego
+  la siguiente al menos `min_shared_spacing` por debajo; máximo `max_shared_prefixes`
+  (por defecto 16 y 1024 tokens; se avisa con `shared prefixes trimmed N -> M`).
+- `append()` puede declarar fronteras nuevas para la conversación que extiende; si no
+  declara, conserva las de la escritura completa.
+- `best()` considera fronteras además de vivo y checkpoints; la restauración parcial es
+  `merged_chain(..., to_rows = longitud)` (`include/kv_journal/kv_journal.hpp:176`).
+
+Compatibilidad entre versiones (sonda con el programa `/tmp/opencode/kvj-boundary-compat.cpp`
+compilado contra cada versión, 27-12):
+
+| Quién escribió | Quién abre | Resultado (log real) |
+|---|---|---|
+| `main` con fronteras | `v0.1.3` | `discard 1: different model/build/configuration` y el directorio de la entrada **desaparece** (era el comportamiento previo a F2) |
+| `main` con fronteras | `v0.2.1` | `quarantine 1: different model/build/configuration`, **los ficheros se conservan** en `quarantine-1-<pid>/` |
+| `v0.1.3` (sin fronteras) | `main` | `indexed 1 entries, 992 bytes` y usable |
+
+Consecuencia práctica: mezclar versiones sobre el mismo directorio exige `v0.2.*` o más
+reciente; con `v0.1.*` una entrada con fronteras se pierde. Y el orden de las aperturas
+importa al auditar: si un lector viejo ya la borró, el siguiente ve una raíz vacía (me pasó
+en la primera corrida de la sonda).
 
 ## 5. Criterios de aceptación
 
