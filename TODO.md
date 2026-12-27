@@ -214,8 +214,8 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
        `session_checkpoint` delega en `session_deepest_checkpoint` y `Checkpoint` gana el
        campo `shared` (aditivo, sin cambio de formato). `ctest` 18/18 con
        `kv_journal_prefix_test`; sonda `tools/pin_policy_probe.cpp` (antes `len=38`, chat
-       nuevo `tokens=0`; ahora `len=16`, chat nuevo `tokens=16`). **P1-b HECHA 27-12, sin
-       publicar (abrira `v0.3.0`)**: `Snapshot::shared_prefixes` admite varias fronteras
+       nuevo `tokens=0`; ahora `len=16`, chat nuevo `tokens=16`). **P1-b HECHA y PUBLICADA
+       en `v0.3.0` (`fdd1ec9`)**: `Snapshot::shared_prefixes` admite varias fronteras
        por entrada, guardadas como longitudes (8 B; cada una es prefijo de `live.ids`,
        que el indice ya guarda), con indice `STKVIX3` (solo fronteras) o `STKVIX4`
        (fronteras + cadena de journal); sin fronteras los bytes siguen siendo v1/v2
@@ -224,9 +224,8 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
        (`normalise_shared`). Test ampliado `kv_journal_prefix_test` (18/18, caso journal
        incluido). Compatibilidad medida: un lector `v0.1.*` borra la entrada; `v0.2.*`
        la conserva en `quarantine-*` (docs/PREFIX-REUSE.md, seccion 4ter).
-       Pendiente: publicar `v0.3.0`; payoff en el adaptador
-       (`~/kv-journal-strata-integration/adapter/kv_adapter.cpp` copie `pinned` -> `shared`)
-       y medir el reuso real en ventana limpia. Arte previo registrado en
+       Publicada `v0.3.0` y payoff hecho en ventana limpia (16:00): el adaptador copia
+       `pinned` -> `shared` (`PINNED-OK`, HIP `rc=0`). Arte previo registrado en
        `~/Strata-upstream/.opencode/memory/archive/2026-12-e.md` (`ik_llama.cpp #3215`
        «lcp») y `archive/piezas/pieza4-kv-elastico.md`.
 - [ ] P2 — política explícita de tamaño máximo de conversación en el cableado,
