@@ -13,7 +13,9 @@ falta está en `STATUS.md`.
      extraída. Copia datos hacia/desde los tipos internos y expone operaciones
      de fichero y de caché en disco.
 2. **Implementación extraída de Strata (MIT de Strata)**
-   - `include/strata/`, `src/conversation_file.cpp`: serialización y validación
+   - `src/internal/` (hasta el 27-12-2026 estaba en `include/strata/`, y sus espacios
+     eran `strata::{core,kernels,artifact}`; hoy no se instala) y `src/conversation_file.cpp`:
+     serialización y validación
      de ficheros de sesión (formato v1 y v2 con `row_base` por capa K/V),
      buffers de checkpoint, caché en disco con índice versionado (`STKVIX`,
      `STKVIX2`), segmentos de journal, merge de cadenas, recuperación al

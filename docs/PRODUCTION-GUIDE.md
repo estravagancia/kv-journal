@@ -49,7 +49,9 @@ personalizada, no del Strata original.
   ejercicio; `docs/INTEGRATION-EXERCISE.md`). Usar ese rango para fijar
   presupuestos (`Options::budget`) y el `estimate` de `store`/`append`: un
   `estimate` inflado no es inocuo — el `append` comprueba la guarda de la
-  mitad de la base con ese valor (`include/strata/core/conversation_disk.hpp:309`).
+  mitad de la base con ese valor: la guarda está en `extensible()`
+  (`src/internal/core/conversation_disk.hpp:309`), la sonda de elegibilidad que `append`
+  llama antes de aceptar la captura.
 - **Journal**: los deltas solo acumulan hasta la mitad de la base; una base
   pequeña con un delta grande compacta (reescribe) en vez de journalizar. En
   producción el motor lo resuelve con la política de disco; en la biblioteca es

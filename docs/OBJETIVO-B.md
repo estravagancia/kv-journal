@@ -78,6 +78,12 @@ comportamiento.
 
 ## 3. Mecánica prevista de B1 (para ejecutar con ventana limpia en los benches)
 
+> Como se ejecutó realmente (27-12): el destino fue `src/internal/` en vez de
+> `include/kv_journal/internal`, el namespace `kv_journal::{core,kernels,artifact}` en vez
+> de `kv_journal::internal`, y los headers **no se instalan** (sugerencia del revisor). Lo
+> registrado y verificado está en §6; la comparación byte a byte del punto 6 sigue valiendo
+> porque el contenido no cambió, solo la ruta.
+
 - `git mv include/strata include/kv_journal/internal` + renombrar `namespace
   strata { namespace core {` → `namespace kv_journal { namespace internal {` en los 15
   ficheros; mismos cambios en `src/conversation_file.cpp` y en el `using namespace` del

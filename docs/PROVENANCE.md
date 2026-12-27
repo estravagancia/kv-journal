@@ -51,7 +51,8 @@ re-ejecutarlos; la evidencia queda registrada aquí.
    matriz de lectura cruzada de `docs/OBJETIVO-B.md` §6 (mismos hashes en disco con
    `v0.1.3` y con la rama renombrada).
 6. **Extracción fiel**: salvo la cabecera `SPDX-License-Identifier` añadida en
-   el árbol de trabajo, 13 de 15 en `include/strata/` (más
+   el árbol de trabajo, 13 de 15 en `include/strata/` (rutas de la auditoría; desde el
+   27-12 ese directorio es `src/internal/`, sin cambios de contenido) (más
    `conversation_file.cpp` y los 7 tests heredados) son idénticos byte a byte a
    `a3f930bf8`; solo `conversation_disk.hpp` y `conversation_disk_async.hpp`
    llevan cambios locales de este proyecto (F2 «no usar ≠ eliminar» y F4
