@@ -225,7 +225,13 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
        incluido). Compatibilidad medida: un lector `v0.1.*` borra la entrada; `v0.2.*`
        la conserva en `quarantine-*` (docs/PREFIX-REUSE.md, seccion 4ter).
        Publicada `v0.3.0` y payoff hecho en ventana limpia (16:00): el adaptador copia
-       `pinned` -> `shared` (`PINNED-OK`, HIP `rc=0`). Arte previo registrado en
+       `pinned` -> `shared` (`PINNED-OK`, HIP `rc=0`). Payoff en el motor medido (ventana
+       limpia 16:57, brazo `latest` con `v0.3.0`): una conversacion NUEVA con el mismo
+       system prompt arranca en la frontera compartida - `restored 120024 tokens from the
+       journal` (la longitud del system, no los 120067 de la conversacion aparcada),
+       primer token 34,6 s -> 6,3 s. Receta del motor: `strata_prefix` en la peticion
+       (el ancla solo marca `pinned` con `pin=N`). Detalle en
+       `~/kv-journal-strata-integration/RESULT.md`. Arte previo registrado en
        `~/Strata-upstream/.opencode/memory/archive/2026-12-e.md` (`ik_llama.cpp #3215`
        «lcp») y `archive/piezas/pieza4-kv-elastico.md`.
 - [ ] P2 — política explícita de tamaño máximo de conversación en el cableado,
