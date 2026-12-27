@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#include "kv_journal/internal/core/conversation_file.hpp"
+#include "internal/core/conversation_file.hpp"
 
 #include <algorithm>
 #include <bit>

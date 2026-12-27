@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// include/strata/core/geometry_checks.hpp - what every compiled shape must satisfy.
+// strata/core/geometry_checks.hpp - what every compiled shape must satisfy.
 //
 // The kernels are written for a family of shapes, not for one number each: some values are the same in every Qwen
 // model of this layer design (the GDN state width, the attention head width, the conv width) and are held fixed
@@ -8,7 +8,7 @@
 // names the field, instead of compiling a kernel that mis-runs.  Included by geometry.hpp, after the header.
 #pragma once
 
-#include "kv_journal/internal/core/geometry.hpp"
+#include "internal/core/geometry.hpp"
 
 namespace kv_journal::core::geometry_checks {
 

@@ -3,8 +3,8 @@
 // Token equality, image identity, and steering mode are all required for reuse.
 #pragma once
 
-#include "kv_journal/internal/core/conversation_buffer.hpp"
-#include "kv_journal/internal/kernels/qsa.hpp"
+#include "internal/core/conversation_buffer.hpp"
+#include "internal/kernels/qsa.hpp"
 
 #include <algorithm>
 #include <array>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// include/strata/kernels/qsa.hpp - the QSA (full-attention) layer's cache, indexer and attention, P2.S2.
+// strata/kernels/qsa.hpp - the QSA (full-attention) layer's cache, indexer and attention, P2.S2.
 //
 // Spec of record: `ref/qsa.py` (whose own selftest carries eleven PROPERTY checks) and `ref/model.py::_qsa` /
 // `_indexer` / `_attend`, transcribed from `build_layer_attn` / `build_attn_qsa` in the source.  The
@@ -88,7 +88,7 @@
 // The RAW tail is fp32 for the same reason and because it is only `idx_block - 1` rows.
 #pragma once
 
-#include "kv_journal/internal/core/geometry.hpp"
+#include "internal/core/geometry.hpp"
 
 #include <cstdint>
 

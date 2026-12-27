@@ -5,6 +5,26 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-27
 
+### Objetivo B (B1): renombre de la implementación heredada y headers privados
+
+- Las 15 cabeceras vendidas pasan de `include/strata/**` a `src/internal/**` y los
+  namespaces `strata::{core,kernels,artifact}` a `kv_journal::{core,kernels,artifact}`
+  (`git mv` + renombrado, historia preservada). Cero coincidencias de
+  `strata::core`/`include/strata` en `include src tools examples cmake`.
+- Los headers de implementación **dejaron de instalarse** (sugerencia del revisor
+  externo, aceptada): el paquete publica un único header, `kv_journal/kv_journal.hpp`.
+  Sonda: `cmake --install` → 1 fichero en `<pfx>/include`; el consumidor externo
+  enlaza solo contra ese prefijo e imprime `EXTERNAL-OK`.
+- Matriz de lectura cruzada `v0.1.3` ↔ rama renombrada en las 4 direcciones: lectura
+  OK y **hash idéntico de todos los ficheros en disco** (`total=cf75faddb2292c28`):
+  el renombre no cambia un byte. `strsess_header_check.py` OK sobre las 8 entradas v1
+  reales del journal del ejercicio (1,19–2,74 GB).
+- `docs/OBJETIVO-B.md` §6 registra el estado; `NOTICE.md` y `docs/PROVENANCE.md`
+  actualizan rutas y el método de re-auditoría tras el renombre; `docs/API.md` anota
+  por sonda propia que `best()` exige consulta estrictamente más larga que el prefijo.
+- Sin cambios de comportamiento: `ctest` 17/17. Pendiente B3 (brazo del ancla sin el
+  aislamiento `-Dstrata=kvjpkg_strata`).
+
 ### Contratos fijados (rama local `v0.2-dev`, sin publicar)
 
 - Los 3 candidatos de bug documentados al validar la integración resultaron no ser

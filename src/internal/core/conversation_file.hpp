@@ -9,7 +9,7 @@
 // compile time.  The hashes detect accidental corruption; they do not authenticate a file: restore trusted files only.
 #pragma once
 
-#include "kv_journal/internal/core/conversation_cache.hpp"
+#include "internal/core/conversation_cache.hpp"
 
 #include <array>
 #include <cstddef>

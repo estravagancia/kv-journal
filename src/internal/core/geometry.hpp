@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// include/strata/core/geometry.hpp - the model's geometry: one struct for the shape a model file declares and
+// strata/core/geometry.hpp - the model's geometry: one struct for the shape a model file declares and
 // the shape the kernels are compiled for.
 //
 // A model file's geometry is read from its own metadata (`kv_journal::read_geometry`, gguf_reader.hpp), and the
@@ -12,7 +12,7 @@
 // Dependency-free on purpose: the kernels include it.
 #pragma once
 
-#include "kv_journal/internal/artifact/model_family.hpp"
+#include "internal/artifact/model_family.hpp"
 
 #include <cstdint>
 
@@ -71,16 +71,16 @@ struct ModelGeometry {
 }  // namespace kv_journal::core
 
 // The shape the kernels are compiled for: `kCompiledGeometry`, defined by the geometry header chosen at configure
-// time (`-DSTRATA_GEOMETRY=<name>` selects include/strata/core/geometries/<name>.hpp, `-DSTRATA_GEOMETRY_FILE=<path>`
+// time (`-DSTRATA_GEOMETRY=<name>` selects strata/core/geometries/<name>.hpp, `-DSTRATA_GEOMETRY_FILE=<path>`
 // takes any header; cmake/strata_geometry.cmake writes geometry_selected.hpp into the build tree for either).  With
 // neither option the build uses Flash-Next's header and adds no compile flag.  A kernel that fixes a dimension at
 // compile time asserts it against `kCompiledGeometry`; geometry_checks.hpp holds the constraints every shape must meet.
-#if __has_include("kv_journal/internal/core/geometry_selected.hpp")
-#include "kv_journal/internal/core/geometry_selected.hpp"
+#if __has_include("internal/core/geometry_selected.hpp")
+#include "internal/core/geometry_selected.hpp"
 #else
-#include "kv_journal/internal/core/geometries/flash_next.hpp"
+#include "internal/core/geometries/flash_next.hpp"
 #endif
-#include "kv_journal/internal/core/geometry_checks.hpp"
+#include "internal/core/geometry_checks.hpp"
 
 namespace kv_journal::core {
 

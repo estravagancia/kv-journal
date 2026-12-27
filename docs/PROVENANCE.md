@@ -11,7 +11,7 @@ re-ejecutarlos; la evidencia queda registrada aquí.
 
 | Pieza | Autoría | Dónde está en `kv-journal` |
 |---|---|---|
-| Strata (motor, servidor, utilidades; base de la caché de conversación, ficheros de sesión, geometría, etc.) | Niko1221 y contribuidores de Strata (MIT) | Base de `include/strata/` y `src/conversation_*` |
+| Strata (motor, servidor, utilidades; base de la caché de conversación, ficheros de sesión, geometría, etc.) | Niko1221 y contribuidores de Strata (MIT) | Base de `src/internal/` (desde el 27-12-2026; antes `include/strata/`, renombrado por el objetivo B) y `src/conversation_*` |
 | CacheKV (capa base de caché en disco, índice `STKVIX`, tests de disco persistentes) | kinoyu-ai, fork `Strata-CacheKV-kinoyu` (MIT, hereda la de Strata) | 299 líneas base de `conversation_disk.hpp`, 87 de `conversation_disk_index.hpp` (88 con la cabecera SPDX añadida en este repo), tests `conversation_disk/persistent/tiers` |
 | Porteo del disco asíncrono con el cambio «esperar en vez de saltar» | kinoyu-ai (base) + estravagancia (porte y ajuste) | `conversation_disk_async.hpp` |
 | **Journal KV** (diseño, cadena de segmentos, índice `STKVIX2`, restore multi-segmento, guardas, gates) | **estravagancia**, según `CREDITOS.md` y los commits de la rama | Añadidos sobre CacheKV en `conversation_disk.hpp` y `conversation_file.cpp`; tests `conversation_journal_test` |
@@ -42,6 +42,14 @@ re-ejecutarlos; la evidencia queda registrada aquí.
    `src/kv_journal.cpp`, los 7 `src/kv_journal_*_test.cpp`, `tools/chain_cost.cpp`,
    `tools/run-bench.sh`, `examples/roundtrip.cpp` y `docs/*` no existen en
    `a3f930bf8` (`git cat-file -e` → no existe).
+6b. **Tras el renombre del objetivo B (27-12)**: las 15 cabeceras pasan de
+   `include/strata/**` a `src/internal/**` y los namespaces de `strata::core` /
+   `strata::kernels` / `strata::artifact` a `kv_journal::core` / `kv_journal::kernels`
+   / `kv_journal::artifact`. La comparación byte a byte sigue siendo posible con el
+   mismo método (`git diff` entre `a3f930bf8:<ruta antigua>` y la ruta nueva, con el
+   renombrado como único delta esperado); su verificación de extremo a extremo es la
+   matriz de lectura cruzada de `docs/OBJETIVO-B.md` §6 (mismos hashes en disco con
+   `v0.1.3` y con la rama renombrada).
 6. **Extracción fiel**: salvo la cabecera `SPDX-License-Identifier` añadida en
    el árbol de trabajo, 13 de 15 en `include/strata/` (más
    `conversation_file.cpp` y los 7 tests heredados) son idénticos byte a byte a

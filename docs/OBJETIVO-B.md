@@ -44,12 +44,21 @@ comportamiento.
 
 ## 2. Decisiones de diseño (B0)
 
-1. **Namespace propio: `kv_journal::internal`**, no `kvj`. Anida en nuestro espacio, así
-   que un consumidor que ya usa `kv_journal::` no puede arrastrar nuestros tipos por
+1. **Namespace propio anidado en el nuestro**: `kv_journal::core`, `kv_journal::kernels`
+   y `kv_journal::artifact` (los tres subnamespaces originales cuelgan de
+   `kv_journal`, no de un `internal` intermedio: menos diff y el mismo aislamiento).
+   Un consumidor que ya usa `kv_journal::` no puede arrastrar nuestros tipos por
    descuido, y desaparece toda colisión con `strata::core`.
-2. **Rutas propias: `include/kv_journal/internal/`** (mis nombres de fichero). El
-   paquete deja de instalar `include/strata/**` por completo. Criterio duro:
-   `grep -rn 'include/strata\|strata::core' include src` → 0 coincidencias.
+2. **Rutas privadas: `src/internal/`** (mis nombres de fichero) y **no se instalan**:
+   sugerencia del revisor externo (27-12) aceptada — el header público es pimpl y no
+   incluye ninguna cabecera interna, así que el paquete no exporta detalles de
+   implementación. El paquete pasa a instalar **un solo header**,
+   `include/kv_journal/kv_journal.hpp`; los tests y herramientas del repo acceden a
+   `src/internal/` por include directory de build (y por `FILE_SET` en CMake ≥3.23).
+   Criterio duro: `grep -rn 'include/strata\|strata::core' include src` → 0
+   coincidencias, y `find <prefijo>/include -type f` → 1 fichero.
+   *Nota B0→implementación*: B0 preveía `include/kv_journal/internal/` (instalado);
+   el revisor mostró que no hace falta instalarlo y esa es la decisión final.
 3. **El formato en disco NO cambia**: las estructuras se serializan a mano
    (`put_payload`, enteros little-endian), así que renombrar tipos no altera un byte.
    Queda fijado por `docs/STRSESS-FORMAT.md` y lo verifica el lector independiente
@@ -105,3 +114,33 @@ comportamiento.
   `strata::core` aparece en cadenas de error o en texto de docs.
 - **Tamaño del cambio** (~4.700 líneas tocadas): se ejecuta en commits separados
   (cabeceras → implementación → tests → empaquetado) y `ctest` en cada paso.
+
+## 6. Estado de ejecución (27-12)
+
+- **B1 paso 1 — renombre (hecho, `47d9798`)**: `git mv` + renombrado de los 15
+  ficheros y del `using namespace` del adaptador. `grep -rn 'strata::core\|include
+  "strata/\|namespace strata' include src` → **0 coincidencias**; `ctest` **17/17** sin
+  tocar aserciones.
+- **B1 paso 2 — headers privados (hecho)**: los internos viven en `src/internal/` y
+  **no se instalan**. Sonda de aceptación: `cmake --install` → el prefijo contiene un
+  único header (`find <pfx>/include -type f` → `include/kv_journal/kv_journal.hpp`) y
+  el consumidor externo, enlazando solo contra ese prefijo, imprime
+  `EXTERNAL-OK tokens=16 chain=3+3 stages=2 restored bytes verified`.
+- **B2 — matriz de lectura cruzada (hecha, scratch en `/tmp/opencode/kvj-xver/`)**:
+  fixture común (base `store()` de 16 filas + un `append()` de 8, dos stages,
+  `identity` fijo) escrito y leído con `v0.1.3` (worktree del tag) y con la rama B.
+  Los **cuatro** cruces (v013→B, B→v013, v013→v013, B→B) dan `XVER-READ-OK` y el
+  **mismo hash FNV-1a de todos los ficheros en disco**:
+  `XVER-WROTE … total=cf75faddb2292c28` en ambos escritores → el renombre no cambia
+  un byte. Además: `strsess_header_check.py` OK sobre las **8 entradas v1 reales**
+  del journal del ejercicio (`ab/journal/namespaces/kv-wiring/persistent/*`, payloads
+  de 1,19 a 2,74 GB; el journal medía 9 GB al documentarlo y ahora 16 GB tras la
+  sesión del brazo) — lectura completa de esas entradas por la API llegará con B3,
+  que exige re-enlazar el motor.
+- Efecto secundario útil del test: la doc de `best()` exigía consulta estrictamente
+  más larga que el prefijo (`docs/API.md:94`); mi primera versión del test la violó y
+  `best()` no devolvió nada aunque `find()` sí. Lo confirmé por sonda y añadí la nota
+  en `docs/API.md` (la doc ya lo decía; el error fue del test).
+- **Pendiente B3**: re-enlazar el brazo del ancla contra el prefijo B sin
+  `-Dstrata=kvjpkg_strata -fvisibility=hidden` (compilación HIP = ventana limpia) y
+  repetir `kvj_wire_test` + el ciclo pass1/pass2 sobre `ab/journal`.

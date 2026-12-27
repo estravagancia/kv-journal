@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "kv_journal/internal/core/conversation_disk.hpp"
-#include "kv_journal/internal/core/conversation_file.hpp"
+#include "internal/core/conversation_disk.hpp"
+#include "internal/core/conversation_file.hpp"
 #include <future>
 
 namespace kv_journal::core {

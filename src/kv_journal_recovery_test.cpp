@@ -2,9 +2,9 @@
 // F4 resumable recovery: an asynchronous transfer interrupted by process death leaves a
 // durable manifest + stage files; the next persistent open validates and commits a complete
 // transfer, and discards an incomplete one without touching previous entries.
-#include "kv_journal/internal/core/conversation_disk.hpp"
-#include "kv_journal/internal/core/conversation_disk_async.hpp"
-#include "kv_journal/internal/core/conversation_file.hpp"
+#include "internal/core/conversation_disk.hpp"
+#include "internal/core/conversation_disk_async.hpp"
+#include "internal/core/conversation_file.hpp"
 
 #include <chrono>
 #include <cstdio>

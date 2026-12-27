@@ -162,9 +162,19 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
       solo 9 los necesita el adaptador; decisión: `namespace kv_journal::internal` +
       `include/kv_journal/internal/`, formato `STRSESS` v1/v2 sin cambios byte a byte,
       procedimiento de re-auditoría con el ancla `v0.2.36`).
-- [ ] Fase 12 B1 — renombre real (`git mv include/strata include/kv_journal/internal`,
-      namespace propio, `install()` deja de publicar `strata/`, `grep 'strata::core'` = 0,
-      `ctest` 17/17 en cada paso). Mecánica en `docs/OBJETIVO-B.md` §3.
+- [x] Fase 12 B1 — renombre real: **hecho 27-12** (`git mv include/strata`, que quedó
+      en `src/internal/`; namespaces `kv_journal::{core,kernels,artifact}`; los headers
+      internos **no se instalan** — decisión del revisor, el prefijo publica un único
+      header y el consumidor externo sigue en verde; `grep 'strata::core'` = 0; `ctest`
+      17/17). Commits `47d9798` y siguiente. Detalle en `docs/OBJETIVO-B.md` §6.
+- [x] Fase 12 B2 (parcial) — matriz de lectura cruzada `v0.1.3` ↔ rama B en las 4
+      direcciones: `XVER-READ-OK` y **mismo hash de todos los ficheros**
+      (`total=cf75faddb2292c28`); `strsess_header_check.py` OK sobre las 8 entradas v1
+      reales del journal del ejercicio. Scratch: `/tmp/opencode/kvj-xver/` (fixture y
+      programas; si se quiere conservar, mover a `tools/` como test formal).
+- [ ] Fase 12 B3 — prueba de valor: re-enlazar el brazo del ancla contra el prefijo B
+      **sin** `-Dstrata=kvjpkg_strata -fvisibility=hidden`, `kvj_wire_test` en verde y
+      ciclo pass1/pass2 otra vez (compilación HIP → ventana limpia).
 - [ ] Prueba a 120k+ en una máquina con más RAM (acotada aquí por 62 GiB; la cota y la
       política de longitud máxima quedan documentadas en `docs/INTEGRATION-EXERCISE.md`).
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 // Small durable index only. GPU session files remain the authority and are fully validated before restore.
-#include "kv_journal/internal/core/conversation_cache.hpp"
+#include "internal/core/conversation_cache.hpp"
 #include <filesystem>
 #include <string>
 #include <vector>

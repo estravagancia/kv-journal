@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // CPU only: pressure is injected through telemetry, not by exhausting the host.
-#include "kv_journal/internal/core/session_save_reclaim.hpp"
+#include "internal/core/session_save_reclaim.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <new>

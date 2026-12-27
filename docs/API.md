@@ -92,6 +92,9 @@ struct Options {
 - `best(ids, imgs, cvec) -> Match{serial, tokens, live}`: prefijo más largo
   cacheado; `live` indica si viene del estado vivo o de un checkpoint.
   Requiere que `ids` sea estrictamente más largo que el prefijo cacheado.
+   (Comprobado por sonda propia el 27-12 en el test de lectura cruzada: una
+   consulta de longitud exactamente igual al prefijo guardado no matchea;
+   `find(serial)` sí la encuentra.)
   `cvec` **debe coincidir** con el `Snapshot.cvec` con que se guardó la entrada
   (`true` por defecto): con la bandera contraria nunca matchea, ni en el mismo
   proceso ni tras reopen. Es el gate `e.cvec != cvec` de la capa de disco.

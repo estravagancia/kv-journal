@@ -5,7 +5,7 @@
 // cannot flush, EINVAL) the commit stands, exactly like Publisher::publish() for session files.  Also
 // two reader invariants: a v2 index whose stages end at different extents is refused, and a delta row
 // count that would overflow int64_t in the writer's continuity sums is rejected before any arithmetic.
-#include "kv_journal/internal/core/conversation_disk.hpp"
+#include "internal/core/conversation_disk.hpp"
 
 #include <cerrno>
 #include <cstdint>

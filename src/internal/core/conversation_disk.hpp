@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 // Disposable by default; optional restart-persistent tier. Only matching metadata stays in RAM.
-#include "kv_journal/internal/core/conversation_cache.hpp"
-#include "kv_journal/internal/core/conversation_disk_index.hpp"
-#include "kv_journal/internal/core/conversation_file.hpp"
+#include "internal/core/conversation_cache.hpp"
+#include "internal/core/conversation_disk_index.hpp"
+#include "internal/core/conversation_file.hpp"
 #include <filesystem>
 #include <functional>
 #include <cstdio>

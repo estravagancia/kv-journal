@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#include "kv_journal/internal/core/conversation_disk_async.hpp"
+#include "internal/core/conversation_disk_async.hpp"
 #include <atomic>
 #include <cassert>
 #include <fstream>

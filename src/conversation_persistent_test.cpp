@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-#include "kv_journal/internal/core/conversation_disk.hpp"
-#include "kv_journal/internal/core/conversation_file.hpp"
+#include "internal/core/conversation_disk.hpp"
+#include "internal/core/conversation_file.hpp"
 #include <fstream>
 #include <sys/wait.h>
 using namespace kv_journal::core;

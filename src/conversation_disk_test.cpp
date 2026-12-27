@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#include "kv_journal/internal/core/conversation_disk.hpp"
+#include "internal/core/conversation_disk.hpp"
 #include <fstream>
 #include <sys/wait.h>
 #include <cstdlib>

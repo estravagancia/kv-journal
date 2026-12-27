@@ -2,8 +2,8 @@
 // Optional SAVE admission: free reconstructible host caches, never the live device state.
 #pragma once
 
-#include "kv_journal/internal/core/conversation_file.hpp"
-#include "kv_journal/internal/core/conversation_memory.hpp"
+#include "internal/core/conversation_file.hpp"
+#include "internal/core/conversation_memory.hpp"
 
 namespace kv_journal::core {
 

@@ -26,11 +26,18 @@ which records who made which piece.
   author of the Strata notes (`estravagancia`), with no external provenance,
   according to `CREDITOS.md`. In the notes tree it is carried as patches on top
   of Strata; its files remain under Strata's MIT license there.
-- The files under `include/strata/` and `src/conversation_file.cpp` were
+- The files now under `src/internal/` (renamed from `include/strata/` on
+  27-12-2026, objective B, commit `47d9798` and following) and
+  `src/conversation_file.cpp` were
   extracted from the local-only `Strata-upstream` clone on this machine,
   branch `local/kvjournal-0236` (commit `a3f930bf8`, not published), which
   includes both the Strata base and the Journal KV
   work. They are covered by Strata's MIT License (`LICENSES/Strata-MIT.txt`).
+  After the rename they are a maintained copy owned by this project under the
+  `kv_journal::core` / `kv_journal::kernels` / `kv_journal::artifact`
+  namespaces; they are no longer installed, and the anchor (`v0.2.36`) plus
+  every deviation are recorded in `docs/PROVENANCE.md` and
+  `docs/OBJETIVO-B.md`.
 
 ## This repository
 
@@ -39,11 +46,11 @@ which records who made which piece.
   is released under MIT-0; see `LICENSE-MIT-0`.
 - Local modifications to the extracted files (within files that remain under
   Strata's MIT notice):
-  - `include/strata/core/conversation_disk.hpp`: `recover()` skips entries from
+  - `src/internal/core/conversation_disk.hpp`: `recover()` skips entries from
     another build compatibility and leaves them on disk instead of deleting them;
     `recover_staging()` validates and commits a pending asynchronous transfer
     after a crash (F4), and `recover()` ignores `async-pending`.
-  - `include/strata/core/conversation_disk_async.hpp`: writes a durable
+  - `src/internal/core/conversation_disk_async.hpp`: writes a durable
     `async-pending/manifest.bin` before staging the stage files (F4).
 
 ## External projects mentioned, not included

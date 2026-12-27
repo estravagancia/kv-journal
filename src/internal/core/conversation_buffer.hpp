@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include "kv_journal/internal/core/conversation_segment_pool.hpp"
-#include "kv_journal/internal/core/progress.hpp"
+#include "internal/core/conversation_segment_pool.hpp"
+#include "internal/core/progress.hpp"
 
 #include <algorithm>
 #include <cstddef>

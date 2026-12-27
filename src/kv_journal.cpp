@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT-0
 #include "kv_journal/kv_journal.hpp"
 
-#include "kv_journal/internal/core/conversation_cache.hpp"
-#include "kv_journal/internal/core/conversation_disk.hpp"
-#include "kv_journal/internal/core/conversation_file.hpp"
+#include "internal/core/conversation_cache.hpp"
+#include "internal/core/conversation_disk.hpp"
+#include "internal/core/conversation_file.hpp"
 
 #include <cstring>
 #include <filesystem>
