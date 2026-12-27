@@ -174,7 +174,14 @@ reintentó en bucle.
     comparte 16 hace `tokens=0`. Sonda y diseño en `docs/PREFIX-REUSE.md`: P1-a respetar el
     pin (sin cambio de formato) y P1-b guardar hasta `k` fronteras como longitudes (los ids
     de esas fronteras son prefijos de `live.ids`, que el índice ya guarda: coste
-    `O(#fronteras)`, no `O(#fronteras × longitud)`). Pendiente P1.
+    `O(#fronteras)`, no `O(#fronteras × longitud)`). **P1 MEDIDO EN EL MOTOR 27-12**
+    (brazo `latest` con `v0.3.0`): dos conversaciones distintas que comparten un system
+    prompt de ~120k tokens — la nueva arranca en la frontera compartida (`restored 120024
+    tokens from the journal`, la longitud del prefijo, no los 120067 de la conversación
+    aparcada) y su primer token baja de 34,6 s a 6,3 s. Hace falta que el consumidor pida
+    la frontera: en Strata es `"strata_prefix"` en la petición, que el serve traduce a
+    `pin=N` y el motor a `pinned` (`docs/PREFIX-REUSE.md` §4quater); sin esa clave el
+    mismo experimento da `0 reused`.
 5. **Cota de tamaño por entrada**: la escala real de un bloque medida en la fase 9
    es un RANGO, no un número: 25,7–33,8 KB/token con la caché KV cuantizada a int8
    de esa máquina (38.330 tokens → 1,29 GB; 79.388 tokens → 2,04 GB). El integrador
@@ -192,6 +199,23 @@ reintentó en bucle.
    journalizada sigue siendo la mitigación práctica para máquinas con poca RAM. Esto
    se une al hallazgo 3: la política de tamaño de delta y la de entrada completa
    comparten la misma cota.
+
+6. **La sesión real de un agente confirma la cota y añade un fallo del motor
+   ajeno al journal**: con el brazo `latest` (`v0.3.0`) como servidor de una sesión de
+   OpenCode, la conversación llegó a 171.301 tokens y el reuso dentro del proceso
+   funcionaba (`168211 reused + 17 read in 466 ms`), pero **no llegó a escribirse ningún
+   `parked`** de esa entrada. Al pedir la siguiente petición (477 y después 501 tokens) el
+   motor se quedó sin CPU ni disco durante 180 s y el serve lo cerró dos veces con la
+   firma del issue propio del motor (`the engine and the server lost step`, #481), sin
+   procesar la petición: en `ab/engine-latest.log` no hay ninguna línea de ese prompt. El
+   contexto medido en ese momento: `free -g` con ~0-3 GiB disponibles, `vmstat` en página
+   intenso (`si/so` de ~10^5 bloques/s), `checkpoint pool: took 7 checkpoints ready …
+   allocated 3 fresh` y `KV streaming: … OVERFLOW (too few resident cells)` con el tope de
+   la caché de conversaciones subido a 8192 MiB. [Inferencia] el disparador es retener
+   dos conversaciones de ~170k (≈5 GB cada una por el rango del hallazgo 5) más el modelo
+   en 62 GiB; el journal no interviene — restauró correctamente en las corridas de 120k.
+   Para esta máquina: mantener el tope en 3072-4096 MiB y hacer la prueba de sesión real
+   por debajo de ~120k tokens; 170k queda para una máquina con más RAM.
 
 ## Invasividad
 

@@ -162,7 +162,14 @@ not the library; the package's budget guard consistently refused rather than loo
    design in `docs/PREFIX-REUSE.md`: P1-a honor the pin (no format change) and P1-b store
    up to `k` boundaries as lengths (those boundaries' ids are prefixes of `live.ids`, which
    the index already stores: cost `O(#boundaries)`, not `O(#boundaries × length)`).
-   Open P1.
+   **P1 MEASURED IN THE ENGINE (27-12)** with the `latest` arm on `v0.3.0`: two different
+   conversations sharing a ~120k-token system prompt — the new one starts at the shared
+   boundary (`restored 120024 tokens from the journal`: the prefix length, not the 120067
+   of the parked conversation) and its first token drops from 34.6 s to 6.3 s. The
+   consumer has to ask for the boundary: in Strata that is `"strata_prefix"` in the
+   request, which the serve turns into `pin=N` and the engine into `pinned`
+   (`docs/PREFIX-REUSE.md` §4quater); without that key the same experiment gives
+   `0 reused`.
 5. **Per-entry size ceiling**: the real block scale measured in the Live-use phase
    is a RANGE, not a number: 25.7–33.8 KB/token with that machine's int8-quantized
    KV (38,330 tokens → 1.29 GB; 79,388 tokens → 2.04 GB). Integrators must size
@@ -179,6 +186,21 @@ not the library; the package's budget guard consistently refused rather than loo
    0.0 ms in a cycle closed green). A maximum-length policy for journaled
    conversations remains the practical mitigation on low-RAM machines. This joins
    finding 3: delta sizing and whole-entry sizing share the same ceiling.
+
+6. **A real agent session confirms the ceiling and adds an engine fault unrelated to the
+   journal**: with the `latest` arm (`v0.3.0`) serving an OpenCode session, the
+   conversation reached 171,301 tokens and in-process reuse worked (`168211 reused + 17
+   read in 466 ms`), but that entry was **never written as `parked`**. On the next request
+   (477, then 501 tokens) the engine used no CPU and no disk for 180 s and the serve
+   killed it twice with the engine's own signature (`the engine and the server lost step`,
+   #481) without ever processing the request: `ab/engine-latest.log` contains no line for
+   that prompt. Measured around it: `free -g` showing 0–3 GiB available, `vmstat` swapping
+   hard (`si/so` ~10^5 blocks/s), `checkpoint pool: took 7 checkpoints ready … allocated 3
+   fresh` and `KV streaming: … OVERFLOW (too few resident cells)` with the conversation
+   cache raised to 8192 MiB. [Inference] the trigger is holding two ~170k conversations
+   (≈5 GB each per finding 5) plus the model in 62 GiB; the journal is not involved — it
+   restored correctly in the 120k runs. On this machine: keep the cap at 3072–4096 MiB and
+   keep real sessions under ~120k tokens; 170k is for a machine with more RAM.
 
 ## Invasiveness
 
