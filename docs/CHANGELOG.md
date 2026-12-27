@@ -5,7 +5,7 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-27
 
-### Sin publicar (trabajo en curso, hacia `v0.3.0`)
+### `v0.3.0` — publicado 2026-12-27
 
 - **Varias fronteras por entrada (P1-b)**: `Snapshot::shared_prefixes` lista longitudes de
   prefijos compartidos con otras conversaciones; el índice guarda solo las longitudes
