@@ -99,6 +99,18 @@ struct Options {
   journal (`chain` no vacía), `chain` por stage con `(row_base, cells, bytes)`.
 - `segment_path(serial, stage, index)`: ruta del fichero del segmento
   (`index 0` es la base). Vacía si el serial o el stage no existen.
+- `read_chain(cache, serial, identity, segments_by_stage, error)`: lee los
+  segmentos de la cadena de una entrada en orden (base primero, luego deltas),
+  agrupados por stage. Una entrada no-journal devuelve un único stage con su
+  segmento base. `segments_by_stage` solo se reemplaza en éxito.
+- `merged_chain(cache, serial, identity, merged, error, to_rows = -1)`: restaura
+  la entrada como una imagen completa, fusionando cada stage (el stage 0 es el
+  cuerpo; los demás vuelven en `stage_images`). Con `to_rows` positivo recorta
+  las filas KV a ese número (reuso de prefijos parciales entre sesiones): solo
+  filas completas — si un buffer no es múltiplo de filas, la llamada falla con
+  error claro; `pooled` se recorta a `to_rows / page_size` filas del indexador.
+  `merged` solo se reemplaza en éxito. Materializa buffers en RAM; la ruta de
+  lectura por bloques queda como optimización futura tras la misma firma.
 - `touch(serial)`, `erase(serial, reason)`, `clear()`, `guard(serial)`,
   `unguard()`: LRU y protección frente a eviction.
 - Una entrada de otra `compatibility` no se indexa, pero **no se borra**: se

@@ -159,4 +159,21 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
+// Reads the segments of an entry's chain in order (base first, then deltas),
+// grouped per stage.  A non-journal entry returns one stage with its single
+// base segment; `segments_by_stage` is only replaced on success.
+bool read_chain(const DiskCache& cache, uint64_t serial, const Identity& identity,
+                std::vector<std::vector<Snapshot>>& segments_by_stage, std::string& error);
+
+// Restores an entry as one complete image: reads its chain and merges every
+// stage (stage 0 is the body, further stages come back as `stage_images`).
+// With a positive `to_rows`, every layer's KV rows are clipped to that count
+// (the partial-prefix reuse case): buffers must be row-aligned or the call
+// fails clearly; `live`/`checkpoints` are not clipped, prefix coverage stays
+// with `best()`.  This materializes buffers in RAM (~size-per-token times the
+// rows read); the block-view reader remains a future optimization behind the
+// same signature.  `merged` is only replaced on success.
+bool merged_chain(const DiskCache& cache, uint64_t serial, const Identity& identity,
+                  Snapshot& merged, std::string& error, int64_t to_rows = -1);
+
 } // namespace kv_journal

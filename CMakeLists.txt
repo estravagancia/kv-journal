@@ -23,6 +23,7 @@ if(UNIX)
     kv_journal_disk_test
     kv_journal_consumer_test
     kv_journal_chain_test
+    kv_journal_chain_api_test
     kv_journal_namespace_test
     kv_journal_keep_test
     kv_journal_recovery_test

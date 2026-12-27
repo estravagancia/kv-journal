@@ -369,4 +369,106 @@ void DiskCache::clear() { impl_->cache.clear(); }
 void DiskCache::guard(uint64_t serial) { impl_->cache.guard(serial); }
 void DiskCache::unguard() { impl_->cache.unguard(); }
 
+namespace {
+
+// Clips one row-major buffer to `to_rows` rows.  An empty buffer passes
+// through: it is absent data, not a shorter one.  A buffer whose size is not
+// a whole number of rows cannot be cut at a row boundary: refuse, don't guess.
+bool clip_rows(std::vector<uint8_t>& buffer, int64_t rows, int64_t to_rows, const std::string& what,
+               std::string& error) {
+    if (buffer.empty() || rows <= 0) return true;
+    if (buffer.size() % static_cast<size_t>(rows) != 0) {
+        error = what + ": buffer is not row-aligned, cannot clip to a row count";
+        return false;
+    }
+    buffer.resize(static_cast<size_t>(to_rows) * (buffer.size() / static_cast<size_t>(rows)));
+    return true;
+}
+
+bool clip_image_rows(Snapshot& image, int64_t to_rows, size_t stage, std::string& error) {
+    for (auto& layer : image.kv) {
+        if (layer.cells <= to_rows) continue;
+        const std::string what = "merged_chain: stage " + std::to_string(stage) + " layer (cells " +
+                                 std::to_string(layer.cells) + ")";
+        if (!clip_rows(layer.k, layer.cells, to_rows, what + " k", error)) return false;
+        if (!clip_rows(layer.v, layer.cells, to_rows, what + " v", error)) return false;
+        if (!clip_rows(layer.k_scale, layer.cells, to_rows, what + " k_scale", error)) return false;
+        if (!clip_rows(layer.v_scale, layer.cells, to_rows, what + " v_scale", error)) return false;
+        // `pooled_rows` counts indexer rows, one per `page_size` KV rows (merge invariant:
+        // page_size == idx_block, conversation_cache.hpp:277), not KV rows.  Clip it to the
+        // whole blocks that fit in `to_rows`; a layer with no indexer rows has no pooled
+        // buffer to cut.
+        if (layer.pooled_rows > 0 && layer.page_size <= 0) {
+            error = what + " pooled: no page_size, cannot clip indexer rows";
+            return false;
+        }
+        const int64_t pooled_to_rows = layer.page_size > 0 ? to_rows / layer.page_size : 0;
+        if (layer.pooled_rows > pooled_to_rows) {
+            if (!clip_rows(layer.pooled, layer.pooled_rows, pooled_to_rows, what + " pooled", error))
+                return false;
+            layer.pooled_rows = pooled_to_rows;
+        }
+        layer.cells = to_rows;
+    }
+    return true;
+}
+
+} // namespace
+
+bool read_chain(const DiskCache& cache, uint64_t serial, const Identity& identity,
+                std::vector<std::vector<Snapshot>>& segments_by_stage, std::string& error) {
+    const auto entry = cache.find(serial);
+    if (!entry) {
+        error = "read_chain: no entry " + std::to_string(serial);
+        return false;
+    }
+    std::vector<std::vector<Snapshot>> stages;
+    stages.resize(entry->chain.empty() ? 1 : entry->chain.size());
+    for (size_t stage = 0; stage < stages.size(); ++stage) {
+        const size_t count = entry->chain.empty() ? 1 : entry->chain[stage].size();
+        for (size_t index = 0; index < count; ++index) {
+            const std::string where = "entry " + std::to_string(serial) + " stage " + std::to_string(stage) +
+                                      " segment " + std::to_string(index);
+            const std::string path = cache.segment_path(serial, stage, index);
+            if (path.empty()) {
+                error = "read_chain: " + where + " has no path";
+                return false;
+            }
+            Snapshot segment;
+            if (!read_snapshot(path, identity, segment, error)) {
+                error = "read_chain: " + where + ": " + error;
+                return false;
+            }
+            stages[stage].push_back(std::move(segment));
+        }
+    }
+    segments_by_stage = std::move(stages);
+    return true;
+}
+
+bool merged_chain(const DiskCache& cache, uint64_t serial, const Identity& identity, Snapshot& merged,
+                  std::string& error, int64_t to_rows) {
+    if (to_rows == 0) {
+        error = "merged_chain: to_rows must be positive, or negative for no clip";
+        return false;
+    }
+    std::vector<std::vector<Snapshot>> stages;
+    if (!read_chain(cache, serial, identity, stages, error)) return false;
+    Snapshot body;
+    std::vector<Snapshot> stage_images;
+    for (size_t stage = 0; stage < stages.size(); ++stage) {
+        Snapshot image;
+        if (!merge_segments(image, std::move(stages[stage]), error)) {
+            error = "merged_chain: stage " + std::to_string(stage) + ": " + error;
+            return false;
+        }
+        if (to_rows > 0 && !clip_image_rows(image, to_rows, stage, error)) return false;
+        if (stage == 0) body = std::move(image);
+        else stage_images.push_back(std::move(image));
+    }
+    body.stage_images = std::move(stage_images);
+    merged = std::move(body);
+    return true;
+}
+
 } // namespace kv_journal
