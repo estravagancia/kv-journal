@@ -287,3 +287,22 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   `strata/core/*`, contrato de corrupción «validated on reuse», política de delta
   ≤ media de la base).
 - Sin cambios de código en `include/` ni `src/`.
+
+### Documentación: ejercicio de integración, fases 8–9 (mismo día, continuación; solo docs)
+
+- `docs/INTEGRATION-EXERCISE.md` (+ `.en`) y fila en `docs/STATUS.md`: se añaden la
+  fase 8 (módulo de cableado opcional `STRATA_KVJ_WIRING` en el ancla, smoke entre
+  procesos: `parked 82 tokens in 73.8 ms` → proceso nuevo `restored 82 tokens from
+  the journal`) y la fase 9 EN CURSO (el ancla cableada sirviendo como producción
+  real: aparcado de 38.330 tokens → 1,29 GB en el almacén del paquete; `restored`
+  al arrancar procesos nuevos; petición siguiente `59588 reused` de 59.613; y un
+  cuelgue sin atribuir al aparcar ~150k tokens).
+- Nuevos hallazgos para v0.2 en esos docs: #4 `Entry.chain` vacía en entradas v1 —
+  en uso real la ruta dominante de escritura es el `store()` completo, así que es
+  caso primario, no límite; #5 cota de tamaño por entrada (≈33,8 KB/token con KV
+  int8 en esa máquina: dimensionar presupuestos a partir de la tasa propia).
+- Sin cambios en la librería: versión y API siguen en `v0.1.3`. Pruebas: 15/15 en
+  la última ejecución documentada (26-12, `docs/STATUS.md` §Pruebas); hoy no se ha
+  vuelto a compilar nada (solo docs) — lo dice la ausencia de cambios en `src/`,
+  no una ejecución de hoy.
+- El plan para v0.2 prioriza `chain`/`stages()` tras la experiencia de la fase 9.

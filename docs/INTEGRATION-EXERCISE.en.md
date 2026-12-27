@@ -12,7 +12,7 @@ the usual auditable pointers.
   recomputation and whole-image via session files.
 - Everything written stays out of `origin`: zero changes to engine sources.
 
-## Result by phases (all green)
+## Result by phases (1–8 green; 9 in progress)
 
 | Phase | What it demonstrates | Proof |
 |---|---|---|
@@ -23,10 +23,14 @@ the usual auditable pointers.
 | Recovery | k1's five checks: chains after restart, identity, compatibility, corruption, abrupt termination | 5/5 (`P5-ALL-OK`) |
 | Measurement | incremental chain vs whole image per turn | table below |
 | Portability | repeat adapter+flow against `v0.2.44` | `ConversationKv` block identical between anchors; adapter unchanged; `KVJ-FLOW-OK` |
+| Wiring+smoke | the wiring module (`STRATA_KVJ_WIRING=ON`, optional) hooks the package into the anchor's real open/save/load path and the HIP binary works across processes | run1 `parked 82 tokens in 73.8 ms`, journal writes 119,350,312 B; run2 in a fresh process `restored 82 tokens from the journal`, prompt `84 = 82 reused + 2 read`; `kvj_wire_test` `WIRE-OK` |
+| Live use (in progress) | the wired anchor runs as real production and the park→disk→restart→restore cycle happens under normal use | numbers below; one unattributed hang when parking ~150k tokens |
 
 ## Measurements (clean window; synthetic geometry as in `measurements/2026-12-26-chain-restore.txt`; persistence ≠ inference, no model)
 
 Shape: 2048-token prompt + 7 decode turns of 128 (total 2944), two stages.
+These figures compare paths against each other; real absolute sizes come from the
+Live-use table below (≈33.8 KB/token with int8 KV on that machine).
 
 | path | write per turn | steady-state disk | restore (median of 7 reps) |
 |---|---|---|---|
@@ -39,6 +43,29 @@ Shape: 2048-token prompt + 7 decode turns of 128 (total 2944), two stages.
   with segment count, as the library's own documented cost curve states).
 - Steady-state disk matches because the library supersedes covered entries on every
   `store()`; the metric that distinguishes the paths is per-turn write traffic.
+
+## Live use (phase 9, in progress; the wired anchor running as real production with the real model)
+
+Setup: the anchor binary with `STRATA_KVJ_WIRING=ON` serves on the real machine
+(same port and flags as normal production, one arm at a time), with the package's
+store in its own directory and a 4096 MiB budget. Normal use by a real assistant
+supplies the conversations. This is not a clean window: timings overlap the
+inference of that same use; the engine's values are its own, not the isolated
+library's.
+
+| Fact (engine log quote) | Value |
+|---|---|
+| Control prefill, 120,031 real tokens with the model loaded | 39 s |
+| Parking a 38,330-token conversation evicted from the cache: `parked 38330 tokens in 1057.8 ms` | `snapshot_bytes=1294237520` (1.29 GB written in 1.06 s; ≈33.8 KB/token with this machine's int8-quantized KV) |
+| On disk (package format, complete v1 entry) | `namespaces/<ns>/persistent/1/stage-0.bin` 1,294,232,816 B + `index.bin` 305,248 B |
+| New process start, same directory: `restored 38330 tokens from the journal in 0.0 ms` | loaded into the engine's cache `(live) in 39.3–43.0 ms` (585 MB from page cache); repeated across 3 starts |
+| First request after the restart: `prompt 59613 tokens = 59588 reused + 25 read` | the conversation continues without repaying the prefix |
+| Failure found | parking a ~150k-token conversation did not finish in 94 s and the engine aborted itself; cause under study (see finding 5) |
+
+Verified in the engine's source: parking happens on eviction (a new request
+replacing the conversation, or eviction at a cap), not when stopping the server.
+The restore at a new process start is what turns the journal into persistence
+usable across restarts.
 
 ## Findings for v0.2
 
@@ -53,6 +80,24 @@ Shape: 2048-token prompt + 7 decode turns of 128 (total 2944), two stages.
 3. **Delta policy**: appends are rejected once an entry's deltas exceed half of its
    base bytes; Strata's wiring must size deltas with that policy in mind, and
    reservation estimates must cover what is actually serialized.
+4. **Empty `Entry.chain` on v1 entries**: `find()` only exposes `chain` for journal
+   entries (with appends); an entry written with `store()` alone returns an empty
+   `chain`, its per-stage files living only in `files` (not exposed). In real use
+   the dominant write path IS the whole image (a motor's first evicted block is a
+   full `store()`): the exercise's wiring hit this trap on its very first
+   production-sized entry and had to probe `segment_path(serial, stage, 0)` and
+   read one segment per stage. For v0.2 this is primary, not an edge case: either
+   `find()` fills `chain` with one segment per stage, or `stages()` is exposed.
+5. **Per-entry size ceiling**: the real block scale measured in the Live-use phase
+   was ≈33.8 KB/token with that machine's int8-quantized KV (38,330 tokens →
+   1.29 GB). Integrators must size their budget from that rate for THEIR
+   quantization and expected context; the library's guard protects the disk, not
+   the consumer from a block larger than its own budget. In the live phase the
+   anchor engine hung trying to park ~150k tokens (~5 GB > its budget, 1.2 GB
+   VRAM free) and aborted itself via its watchdog; the exact cause (wiring vs.
+   engine) is still being attributed, and a maximum-length policy for journaled
+   conversations is the honest mitigation meanwhile. This joins finding 3: delta
+   sizing and whole-entry sizing share the same ceiling.
 
 ## Invasiveness
 
@@ -67,3 +112,10 @@ rebuilt from the package's installed prefix (`find_package` or `-Iprefix/include
 linking `libkv_journal.a`); measurements must be repeated in a clean window. The
 complete logs (configure, builds, matrices, raw measurements) live in the exercise
 space.
+
+The wiring and live-use phases (8–9) are re-audited from the exercise space: build
+the anchor binary with `STRATA_KVJ_WIRING=ON` (local branch
+`local/kvjournal-exercise`, commits `afe1304` + `c0516ba`, never pushed to a foreign
+remote); start `ab/run-strata-kvj-ab.sh`; check the engine log with
+`grep "kv-journal wiring\|parked \|restored \|stall report"`. The phase 9 on-disk
+evidence (the 1.29 GB `stage-0.bin`) is deliberately kept in the exercise directory.
