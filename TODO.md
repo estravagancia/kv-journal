@@ -146,3 +146,21 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
       `rm -rf` es sobre el subdirectorio dedicado, y un único `checkout --detach`.
       Sondeo propio en verde (negativas + pasada con último tag): NO sustituye el
       contraste externo, que sigue siendo el `[ ]` de arriba.
+
+## Apertura de v0.2 y objetivo B (plan del 27-12, pendiente de ejecución)
+
+Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.md`.
+
+- [ ] Fase 11a — release `v0.2.0`: subir `project(VERSION 0.2.0)`, entrada de
+      publicación en `docs/CHANGELOG.md`, tag anotado `v0.2.0` y push a `origin` +
+      `backup` (con permiso explícito del usuario).
+- [ ] Fase 11b — cierre del único `[ ]` histórico: validación por una máquina/persona
+      ajena con `tools/external-check.sh` (el `TODO` y `docs/EXTERNAL-TEST.md` ya
+      describen el comando único).
+- [ ] Fase 12 — objetivo B: independencia de `strata::core` (14 cabeceras en
+      `include/strata/core/` + `src/conversation_file.cpp`, 4.662 líneas; el símbolo
+      aparece en 25 ficheros de `src/`+`include/`). Pasos B0–B4 en el plan; el criterio
+      duro es que el formato `STRSESS` v1/v2 siga siendo compatible y que el brazo del
+      ancla vuelva a compilar y pasar **sin** el aislamiento `-Dstrata=kvjpkg_strata`.
+- [ ] Prueba a 120k+ en una máquina con más RAM (acotada aquí por 62 GiB; la cota y la
+      política de longitud máxima quedan documentadas en `docs/INTEGRATION-EXERCISE.md`).

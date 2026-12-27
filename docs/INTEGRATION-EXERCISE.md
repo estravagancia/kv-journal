@@ -12,7 +12,7 @@ resumen auditables con los punteros de siempre.
   imagen entera vía ficheros de sesión.
 - Todo lo escrito queda fuera de `origin`: cero cambios en fuentes del engine.
 
-## Resultado por fases (1–8 en verde; 9 en curso)
+## Resultado por fases (1–8 en verde; 9 cerrada en verde)
 
 | Fase | Qué demuestra | Prueba |
 |---|---|---|
@@ -44,7 +44,7 @@ de la fase 9 (≈33,8 KB/token con KV int8 en esa máquina).
 - El disco estable coincide porque la librería sustituye las entradas precedidas en
   cada `store()`; la métrica que distingue las rutas es la escritura por turno.
 
-## Vida real (fase 9, funcionalmente cerrada; ancla+cableada sirviendo como producción con el modelo real)
+## Vida real (fase 9, cerrada en verde; ancla+cableada sirviendo como producción con el modelo real)
 
 Montaje: el binario del ancla con `STRATA_KVJ_WIRING=ON` sirve en la máquina real
 (mismo puerto y flags que la producción normal, un brazo a la vez), con el almacén

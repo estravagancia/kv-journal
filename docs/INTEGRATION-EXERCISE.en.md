@@ -12,7 +12,7 @@ the usual auditable pointers.
   recomputation and whole-image via session files.
 - Everything written stays out of `origin`: zero changes to engine sources.
 
-## Result by phases (1–8 green; 9 functionally closed)
+## Result by phases (1–8 green; 9 closed green)
 
 | Phase | What it demonstrates | Proof |
 |---|---|---|
@@ -44,7 +44,7 @@ Live-use table below (a 26–34 KB/token range with int8 KV on that machine).
 - Steady-state disk matches because the library supersedes covered entries on every
   `store()`; the metric that distinguishes the paths is per-turn write traffic.
 
-## Live use (phase 9, functionally closed; the wired anchor running as real production with the real model)
+## Live use (phase 9, closed green; the wired anchor running as real production with the real model)
 
 Setup: the anchor binary with `STRATA_KVJ_WIRING=ON` serves on the real machine
 (same port and flags as normal production, one arm at a time), with the package's
