@@ -139,7 +139,7 @@ ahora:           persistado: 1 checkpoint(s)  len=16 pinned=0   → chat nuevo: 
 Lo que **no** cambia con P1-a: sigue habiendo **una sola** frontera por entrada (la
 siguiente sección la convierte en varias).
 
-## 4ter. P1-b aplicada (27-12, sin publicar; abrirá `v0.3.0`)
+## 4ter. P1-b aplicada (27-12, publicada en `v0.3.0`)
 
 Varias fronteras por entrada, **como longitudes** (`Snapshot::shared_prefixes` +
 `Options::{max_shared_prefixes,min_shared_spacing}`):
@@ -171,6 +171,38 @@ Consecuencia práctica: mezclar versiones sobre el mismo directorio exige `v0.2.
 reciente; con `v0.1.*` una entrada con fronteras se pierde. Y el orden de las aperturas
 importa al auditar: si un lector viejo ya la borró, el siguiente ve una raíz vacía (me pasó
 en la primera corrida de la sonda).
+
+## 4quater. Cómo se activa en un consumidor (receta, y medido en el motor)
+
+La marca no sale del aire: un consumidor la pide. En Strata (el brazo del ejercicio,
+`~/kv-journal-strata-integration/`), la cadena completa es:
+
+1. La petición HTTP lleva `"strata_prefix"`: `{"messages": K}` (las primeras K
+   instrucciones), `{"message": I, "chars": N}` o `{"tokens": N}`. El serve la resuelve a
+   `{"tokens": N}` con el LCP de los ids (`terminal/serve/server.py:6563`
+   `resolve_prefix`).
+2. El serve la pasa al motor como la clave `pin=N` (`terminal/serve/server.py:1712-1718`).
+3. El motor marca ese checkpoint: `c.pinned = (c.ids.size() == L)` solo dentro de
+   `pin_checkpoint`, que se invoca con `req_pin > 0`
+   (`strata/engine/src/program/generate.cpp:27947-27955`). Sin `pin`, ningún checkpoint
+   queda `pinned` y el journal no tiene frontera que conservar.
+4. El adaptador copia `pinned` → `Checkpoint::shared` y, para varias fronteras,
+   `Snapshot::shared_prefixes` (`~/kv-journal-strata-integration/adapter/kv_adapter.cpp`, P1-a/P1-b).
+
+Medido con el brazo `latest` sobre `v0.3.0` (ventana limpia, dos conversaciones
+distintas que comparten un system prompt de ~120k tokens): la conversación nueva arranca
+en la frontera compartida — `restored 120024 tokens from the journal` (la longitud del
+prefijo, no los 120067 tokens de la conversación aparcada) y el primer token baja de
+34,6 s a 6,3 s. Sin `"strata_prefix"` la misma corrida da `0 reused`. El registro
+completo, con el cliente (`ab/run_p1.py`) y las dos corridas descartadas por errores de
+diseño del cliente, está en `~/kv-journal-strata-integration/RESULT.md`.
+
+Dos trampas de la prueba, que valen para cualquier consumidor:
+- El aparcado solo ocurre cuando **otra** conversación desaloja a la larga; un seguimiento
+  en la misma conversación reutiliza desde la RAM del motor y no escribe nada.
+- El journal no avisa cuando no hay coincidencia: `best()` devuelve `serial = 0` en
+  silencio (`strata/engine/src/program/kvjournal_wiring.cpp:172` en el brazo); sin una línea `restored …` en el
+  log del consumidor, la corrida en frío y la corrida sin coincidencia se ven igual.
 
 ## 5. Criterios de aceptación
 
