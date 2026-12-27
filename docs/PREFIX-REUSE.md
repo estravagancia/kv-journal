@@ -121,7 +121,7 @@ anclado al límite natural LCP sin intervención del usuario». Eso es P1-b con 
 **Orden**: P1-a primero (pocos símbolos, sin formato, arregla el caso real medido), P1-b
 después y con `k` pequeño.
 
-## 4bis. P1-a aplicada (27-12, sin publicar)
+## 4bis. P1-a aplicada (27-12, publicada en `v0.2.1`)
 
 Hecho: `session_checkpoint` (`conversation_disk.hpp:542`) delega en
 `session_deepest_checkpoint` (misma política que la ruta de ficheros de sesión) y

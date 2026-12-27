@@ -5,7 +5,7 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-27
 
-### Sin publicar (trabajo en curso, hacia `v0.2.1`)
+### Publicación `v0.2.1` (etiqueta anotada; solo aditivo: API y formato sin romper)
 
 - **Frontera compartida respetada al aparcar (P1-a)**: `Checkpoint` tiene un campo
   nuevo, `shared` (aditivo, sin cambio de formato). Con él, `store()`/`append()`
@@ -18,6 +18,13 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   `tools/pin_policy_probe.cpp`. Sigue abierto P1-b (varias fronteras por entrada).
 - Las sondas de formato entre versiones pasan al repo: `tools/xver/`
   (`run.sh` monta la matriz de 4 direcciones y compara hashes de todos los ficheros).
+  Reproducida tras el cambio: `XVER-MATRIX-OK`, los cuatro cruces con
+  `total=cf75faddb2292c28`, el mismo hash que midió B2 con `v0.1.3`.
+
+No entra en `v0.2.1`: P1-b (varias fronteras por entrada) sigue abierto y cambiaría el
+formato del índice (`STKVIX3`), así que abriría `v0.3.0`. El campo nuevo no cambia ningún
+byte del formato: la entrada que se escribe sigue siendo la misma, lo que cambia es **cuál**
+de los checkpoints del consumidor se conserva.
 
 ### Publicación `v0.2.0` (etiqueta anotada; cambio roto solo en lo interno, ninguno en la API pública)
 

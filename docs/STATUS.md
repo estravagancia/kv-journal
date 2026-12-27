@@ -16,7 +16,7 @@ solo con permiso explícito del usuario.
 | F3.1 coste de cadena | hecha | test funcional (`kv_journal_chain_test`) y medida con producción parada (`docs/measurements/2026-12-26-chain-restore.txt`). |
 | Frontera compartida (P1-a) | hecha, sin publicar | `Checkpoint::shared` marca el prefijo que comparten varias conversaciones (fin del system prompt, un documento con muchas preguntas) y `store`/`append` lo conservan en vez del checkpoint más profundo de una sola conversación. Sin cambio de formato; la marca no se escribe en disco. Diseño y lo que sigue abierto (P1-b, varias fronteras): `docs/PREFIX-REUSE.md`. |
 | F4 recuperación tras caída | hecha (con caveat) | manifiesto durable en `async-pending` antes de los stage; `recover_staging()` en el open persistente valida todos los stage y compromete el delta o la imagen completa; incompleta → se descarta con log. No reanuda byte a byte un stage cortado. |
-| Empaquetado | hecho | `cmake --install` instala **un único header público** (`kv_journal/kv_journal.hpp`; los de implementación viven en `src/internal/` y no se publican), `libkv_journal.a`, licencias y paquete CMake `kv_journal` (versión `0.2.0`); consumidor externo verificado con `find_package` contra ese único header. |
+| Empaquetado | hecho | `cmake --install` instala **un único header público** (`kv_journal/kv_journal.hpp`; los de implementación viven en `src/internal/` y no se publican), `libkv_journal.a`, licencias y paquete CMake `kv_journal` (versión `0.2.1`); consumidor externo verificado con `find_package` contra ese único header. |
 | Ejercicio de integración | 1–9 hechas (9 cerrada en verde el 27-12: `parked 79818 tokens in 13.0 s` → `restored … in 0.0 ms` en proceso nuevo → `79818 reused + 21 read in 2.75 s`; el stall de ~150k atribuido a la RAM del sistema) | consumo externo puro sobre Strata limpio v0.2.36/v0.2.44, cableado opcional `STRATA_KVJ_WIRING` en el ancla con smoke entre procesos, y servicio real como producción con ciclo aparcado→journal→reinicio→restaurado→reutilizado. Resumen y medidas en `docs/INTEGRATION-EXERCISE.md` (+ `.en`). Objetivo B (independencia de `strata::core`) abierto como proyecto aparte: **B0 y B1 hechos** (inventario y decisión en `docs/OBJETIVO-B.md`; renombre a
 `kv_journal::{core,kernels,artifact}` con `src/internal/` privado —los headers de
 implementación ya no se instalan— matriz de lectura cruzada con `v0.1.3` en verde y
@@ -62,8 +62,8 @@ fichero. Crudo en `docs/measurements/2026-12-26-chain-restore.txt`.
 - Tras publicar (26-12): queda pendiente la prueba de compilación/ejecución por
   una persona o máquina externa — guionizada ya en `bash tools/external-check.sh`
   (`docs/EXTERNAL-TEST.md`). Nombre, licencia, remoto público y tag inicial
-  `v0.1.0`, más tags `v0.1.*` por hito y el `v0.2.0` con el objetivo B (lista en la
-  página de tags): hechos.
+  `v0.1.0`, más tags `v0.1.*` por hito, `v0.2.0` (objetivo B) y `v0.2.1` (la frontera
+  compartida) (lista en la página de tags): hechos.
   La versión del paquete CMake sigue al tag vigente (política registrada 26-12).
 - La clave de identidad por argv/exe/entorno/GPU del motor queda fuera de este
   repo (la aporta el consumidor).
