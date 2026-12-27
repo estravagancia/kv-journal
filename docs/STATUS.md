@@ -14,12 +14,14 @@ solo con permiso explícito del usuario.
 | F5 API pública | hecha | `include/kv_journal/kv_journal.hpp` con tipos propios; `write_snapshot`, `read_snapshot`, `merge_segments` y `DiskCache` (store, append de journal, best/find, erase/clear/guard, compactación con store). |
 | F2 identidad/aislamiento | hecha (biblioteca) | `Options::name_space` aísla bajo `<root>/namespaces/<nombre>`; identidad aportada por el consumidor (`Identity` + `compatibility`); «no usar ≠ eliminar»: entradas de otra compatibilidad se omiten y se conservan en disco. |
 | F3.1 coste de cadena | hecha | test funcional (`kv_journal_chain_test`) y medida con producción parada (`docs/measurements/2026-12-26-chain-restore.txt`). |
+| Frontera compartida (P1-a) | hecha, sin publicar | `Checkpoint::shared` marca el prefijo que comparten varias conversaciones (fin del system prompt, un documento con muchas preguntas) y `store`/`append` lo conservan en vez del checkpoint más profundo de una sola conversación. Sin cambio de formato; la marca no se escribe en disco. Diseño y lo que sigue abierto (P1-b, varias fronteras): `docs/PREFIX-REUSE.md`. |
 | F4 recuperación tras caída | hecha (con caveat) | manifiesto durable en `async-pending` antes de los stage; `recover_staging()` en el open persistente valida todos los stage y compromete el delta o la imagen completa; incompleta → se descarta con log. No reanuda byte a byte un stage cortado. |
 | Empaquetado | hecho | `cmake --install` instala **un único header público** (`kv_journal/kv_journal.hpp`; los de implementación viven en `src/internal/` y no se publican), `libkv_journal.a`, licencias y paquete CMake `kv_journal` (versión `0.2.0`); consumidor externo verificado con `find_package` contra ese único header. |
 | Ejercicio de integración | 1–9 hechas (9 cerrada en verde el 27-12: `parked 79818 tokens in 13.0 s` → `restored … in 0.0 ms` en proceso nuevo → `79818 reused + 21 read in 2.75 s`; el stall de ~150k atribuido a la RAM del sistema) | consumo externo puro sobre Strata limpio v0.2.36/v0.2.44, cableado opcional `STRATA_KVJ_WIRING` en el ancla con smoke entre procesos, y servicio real como producción con ciclo aparcado→journal→reinicio→restaurado→reutilizado. Resumen y medidas en `docs/INTEGRATION-EXERCISE.md` (+ `.en`). Objetivo B (independencia de `strata::core`) abierto como proyecto aparte: **B0 y B1 hechos** (inventario y decisión en `docs/OBJETIVO-B.md`; renombre a
 `kv_journal::{core,kernels,artifact}` con `src/internal/` privado —los headers de
 implementación ya no se instalan— matriz de lectura cruzada con `v0.1.3` en verde y
 **B3 verde**: el brazo del ancla compilado contra esta rama **sin** el aislamiento
+
 `-Dstrata=kvjpkg_strata` restaura datos reales escritos por la librería anterior
 (`79818 = 79811 reused + 7 read in 2575 ms`): la colisión con el motor está muerta.
 Registro completo en `docs/OBJETIVO-B.md` §6; plan y fases en `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.md`. |
@@ -27,13 +29,14 @@ Registro completo en `docs/OBJETIVO-B.md` §6; plan y fases en `~/.opencode/plan
 ## Pruebas
 
 `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc)
-&& ctest --test-dir build --output-on-failure` → **15/15** en CPU (~0,9 s), sin
+&& ctest --test-dir build --output-on-failure` → **18/18** en CPU (~1 s), sin
 GPU ni modelo.
 
 - Originales: `kv_journal_api_test`, `kv_journal_disk_test`,
   `kv_journal_consumer_test`, `kv_journal_chain_test`,
   `kv_journal_namespace_test`, `kv_journal_keep_test`,
-  `kv_journal_recovery_test`, `kv_journal_fault_test`.
+  `kv_journal_recovery_test`, `kv_journal_fault_test`,
+  `kv_journal_chain_api_test`, `kv_journal_contracts_test`, `kv_journal_prefix_test`.
 - Extraídas F0: `conversation_file_test`, `conversation_journal_test`,
   `conversation_disk_test`, `conversation_disk_async_test`,
   `conversation_persistent_test`, `conversation_tiers_test`,

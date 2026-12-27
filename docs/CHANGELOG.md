@@ -5,6 +5,20 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-27
 
+### Sin publicar (trabajo en curso, hacia `v0.2.1`)
+
+- **Frontera compartida respetada al aparcar (P1-a)**: `Checkpoint` tiene un campo
+  nuevo, `shared` (aditivo, sin cambio de formato). Con él, `store()`/`append()`
+  conservan esa frontera en vez del checkpoint más profundo de la conversación: es la
+  que otra conversación puede reutilizar. Antes el journal se guardaba siempre el más
+  profundo, que era el modo en que el prefijo compartido del motor (la raíz del system
+  prompt, o `pin=N`) moría en la frontera RAM/disco. La marca no se persiste: lo que
+  se persiste es la frontera que eligió. Test `kv_journal_prefix_test` (18/18);
+  observación reproducible en `tools/prefix_probe.cpp` y
+  `tools/pin_policy_probe.cpp`. Sigue abierto P1-b (varias fronteras por entrada).
+- Las sondas de formato entre versiones pasan al repo: `tools/xver/`
+  (`run.sh` monta la matriz de 4 direcciones y compara hashes de todos los ficheros).
+
 ### Publicación `v0.2.0` (etiqueta anotada; cambio roto solo en lo interno, ninguno en la API pública)
 
 Qué incluye respecto a `v0.1.3`:

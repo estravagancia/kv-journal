@@ -46,6 +46,7 @@ ConversationCheckpoint to_internal(const Checkpoint& in) {
     out.dead = in.dead;
     out.block_pos = in.block_pos;
     out.used = in.used;
+    out.pinned = in.shared;
     return out;
 }
 
@@ -60,6 +61,7 @@ bool from_internal(const ConversationCheckpoint& in, Checkpoint& out) {
     out.dead = in.dead;
     out.block_pos = in.block_pos;
     out.used = in.used;
+    out.shared = in.pinned;
     return true;
 }
 

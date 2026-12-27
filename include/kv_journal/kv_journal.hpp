@@ -37,6 +37,11 @@ struct Checkpoint {
     std::vector<ImageKey> imgs;
     std::vector<uint8_t> gdn, ple, tails, dead, block_pos;
     uint64_t used = 0;
+    // This prefix is shared by more than one conversation (the end of a system prompt, a
+    // document many queries branch from): `store` keeps a marked boundary in preference to a
+    // deeper checkpoint that belongs to a single conversation. Runtime-only, like the engine's
+    // own pin: the flag itself is not written to disk, the boundary it selected is.
+    bool shared = false;
 };
 
 struct Snapshot {

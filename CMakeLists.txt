@@ -56,6 +56,7 @@ if(UNIX)
     conversation_tiers_test
     session_save_reclaim_test
     kv_journal_contracts_test
+    kv_journal_prefix_test
   )
 
   foreach(test_name IN LISTS KV_JOURNAL_TESTS)
@@ -76,6 +77,15 @@ if(UNIX)
   add_executable(kv_journal_store_big_cost tools/store_big_cost.cpp)
   target_include_directories(kv_journal_store_big_cost PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   target_link_libraries(kv_journal_store_big_cost PRIVATE kv_journal)
+
+  # Standing observations of the prefix-reuse policy (docs/PREFIX-REUSE.md). Not tests:
+  # they print what the matcher and the boundary-selection policy do.
+  add_executable(kv_journal_prefix_probe tools/prefix_probe.cpp)
+  target_link_libraries(kv_journal_prefix_probe PRIVATE kv_journal)
+
+  add_executable(kv_journal_pin_policy_probe tools/pin_policy_probe.cpp)
+  target_include_directories(kv_journal_pin_policy_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  target_link_libraries(kv_journal_pin_policy_probe PRIVATE kv_journal)
 endif()
 
 # Install/package: headers, static library, licenses and CMake package files.

@@ -94,12 +94,23 @@ Two important limits, both checked in the package's source:
 - **The engine restores from its own parked RAM first**: with the process alive the
   journal never intervenes (not one line of it in the log) and the cost equals
   recomputing. Its value appears only where RAM is lost: a restart or a crash.
-- **Matching is all-or-nothing on the complete prefix** (`conversation_prefix`): an
-  entry serves a prompt that contains it entire, as an exact prefix; there is no
-  partial match. Two different conversations sharing a long prefix cannot serve each
-  other entries longer than their divergence. With chain segments (v2) every
-  boundary is a queryable checkpoint: that is what would make reuse of shared
-  prefixes practical (see finding 4).
+- **Prefix reuse exists, but with ONE boundary per entry** (corrected 27-12 with a
+  probe; «all-or-nothing» was not the mechanism): `conversation_prefix`
+  (`src/internal/core/conversation_cache.hpp:434`) compares the ids of **every stored
+  checkpoint** against the first `n` tokens of the query, and `best()`
+  (`src/internal/core/conversation_disk.hpp:125-141`) walks the live state **and** the
+  entry's checkpoints, preferring the longest match. So matching IS partial and DOES
+  cross different conversations — provided the entry stores a boundary there. It stores
+  only one: `session_checkpoints_to_save` (`src/conversation_file.cpp:1247`) keeps the
+  deepest (or deepest pinned) checkpoint, and `store()`
+  (`src/internal/core/conversation_disk.hpp:233`) emplaces exactly that one, which is
+  why cross-session reuse is scarce in practice. Direct probe
+  (`/tmp/opencode/kvj-prefix-probe.cpp`, 27-12): a 24-token entry with checkpoints at 8
+  and 16 → a query sharing 16 then diverging = `tokens=16` (reuse across different
+  conversations, yes); a query sharing 8 = 0 (only boundary 16 survived on disk); sharing
+  12 = 0 (no boundary at 12); a query exactly as long as the live prefix = match against
+  boundary 16 (the live state requires a strictly longer query). The open work is about
+  **stored boundaries**, not the matcher: see `docs/PREFIX-REUSE.md`.
 
 Size per token is not constant: 25.7 KB/token on the 79,388-token entry versus
 33.8 on the 38,330-token one (same machine, same quantization). The honest bound
@@ -138,12 +149,20 @@ not the library; the package's budget guard consistently refused rather than loo
    `src/kv_journal.cpp:426-428`), covered by `kv_journal_chain_api_test` and by the
    exercise's own `WHOLE-OK v1 entry (empty chain) loads from its stage files`. The
    external reviewer withdrew this finding (27-12).
- 4b. **OPEN — reuse of shared prefixes** (a DIFFERENT problem from the one above):
-   `best()`'s match is all-or-nothing over the full stored prefix
-   (`conversation_prefix`), so fine chain boundaries are the only thing that could
-   make a prefix shared between different conversations reusable; with whole entries,
-   reuse across new sessions is impossible by construction. Open P1: finer
-   checkpoint boundaries.
+ 4b. **OPEN — too few stored checkpoint boundaries per entry** (a DIFFERENT problem
+   from the one above, and not the mechanism I wrote here on the morning of 27-12): the
+   matcher DOES do partial prefix matching and DOES cross conversations, but an entry
+   keeps **a single** checkpoint (`conversation_file.cpp:1247` +
+   `conversation_disk.hpp:233`), so there is only one boundary where reuse can happen.
+   And the boundary that matters is dropped: the engine marks its shared prefix (the
+   system-prompt root, or `pin=N`), the session-file path prefers it when persisting
+   (`conversation_file.cpp:1247-1262`), but the journal path takes the deepest checkpoint
+   and ignores the pin (`conversation_disk.hpp:542-546`); probed with a `pinned` root of 16
+   plus a periodic 38, disk keeps 38 and a new chat sharing 16 gives `tokens=0`. Probe and
+   design in `docs/PREFIX-REUSE.md`: P1-a honor the pin (no format change) and P1-b store
+   up to `k` boundaries as lengths (those boundaries' ids are prefixes of `live.ids`, which
+   the index already stores: cost `O(#boundaries)`, not `O(#boundaries × length)`).
+   Open P1.
 5. **Per-entry size ceiling**: the real block scale measured in the Live-use phase
    is a RANGE, not a number: 25.7–33.8 KB/token with that machine's int8-quantized
    KV (38,330 tokens → 1.29 GB; 79,388 tokens → 2.04 GB). Integrators must size
@@ -182,5 +201,6 @@ remote); start `ab/run-strata-kvj-ab.sh`; check the engine log with
 `grep -nE "kv-journal wiring|parked |restored |stall report"`. The phase 9 on-disk
 evidence (entries of 1.29/2.04/1.19 GB) is deliberately kept in the exercise
 directory. Day-2 source checks: `conversation_prefix` (match semantics) in
-`include/strata/core/conversation_cache.hpp`; open-time discards in
+`include/strata/core/conversation_cache.hpp` (path at the time; today
+`src/internal/core/conversation_cache.hpp`); open-time discards in
 `conversation_disk.hpp` and `conversation_disk_index.hpp`.

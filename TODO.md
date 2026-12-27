@@ -193,9 +193,32 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
       `docs/API.md` y hallazgo 2 del ejercicio). Opciones a evaluar: renombrar a
       `candidate()`/`find_candidate()`, o devolver un tipo que exija `read_snapshot` para
       obtener bytes. Criterio: ningún nombre deja al consumidor la duda de si los datos
-      están validados.
-- [ ] P1 — reutilización de prefijos compartidos: fronteras de checkpoint más finas
-      (segundo motivo del hallazgo 4; la primera parte ya resuelta con `read_chain`).
+      están validados. Matiz tras la sonda de prefijos (27-12): `Match` no arrastra
+      bytes, así que el riesgo real es el nombre y la falta de una ruta de una sola
+      llamada ya validada; añadir `restore()` (mejor candidato + `merged_chain`) cerraría
+      el uso incorrecto sin romper nada (aditivo → `v0.2.1`), y renombrar a
+      `best_candidate()` con `best()` como alias deprecado sería el paso siguiente.
+- [ ] P1 — reutilización de prefijos compartidos: **mecanismo mal descrito y ya
+      corregido con dos sondas** (27-12). Lo que hace el matcher: coincidencia parcial de
+      prefijo, cruza conversaciones distintas (`conversation_disk.hpp:125-141`,
+      `conversation_cache.hpp:434`). Lo que falta: el motor ya marca su prefijo compartido
+      (raíz del system prompt con `--prompt-cache 6`/`--prompt-cache-root 2048`, o `pin=N`)
+      y la ruta de ficheros de sesión **sí** lo prefiere al persistir
+      (`conversation_file.cpp:1247-1262`), pero la ruta del **journal** elige solo el más
+      profundo ignorando el pin (`conversation_disk.hpp:542-546`) y nuestra API pública no
+      transporta la marca (`kv_journal.hpp:35-40`). Sonda: root `pinned` de 16 + periódico
+      de 38 → en disco queda 38 y un chat nuevo que comparte 16 hace `tokens=0`
+      (`/tmp/opencode/kvj-pin-probe.cpp`). Mismo código en el árbol de producción de esta
+      caja (`~/Strata-upstream`), así que allí el reuso vive solo mientras vive el proceso.
+      Dos pasos en `docs/PREFIX-REUSE.md`: **P1-a HECHA 27-12** (sin publicar):
+      `session_checkpoint` delega en `session_deepest_checkpoint` y `Checkpoint` gana el
+      campo `shared` (aditivo, sin cambio de formato). `ctest` 18/18 con
+      `kv_journal_prefix_test`; sonda `tools/pin_policy_probe.cpp` (antes `len=38`, chat
+      nuevo `tokens=0`; ahora `len=16`, chat nuevo `tokens=16`). Queda **P1-b**: hasta `k`
+      fronteras como longitudes (`STKVIX3` → `v0.3.0`), con arte previo ya registrado en
+      `~/Strata-upstream/.opencode/memory/archive/2026-12-e.md` (`ik_llama.cpp #3215` «lcp»)
+      y `archive/piezas/pieza4-kv-elastico.md`. Falta la decisión del usuario sobre el orden
+      y el `k`.
 - [ ] P2 — política explícita de tamaño máximo de conversación en el cableado,
       dimensionada por RAM disponible y representación KV (no solo por presupuesto de
       disco): la cota medida de KV en frío es 26–34 KB/token (ojo: payload, no el pico

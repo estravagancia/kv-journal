@@ -16,7 +16,14 @@ estable: puede cambiar hasta una 1.0 que se anuncie como tal.
   `k_scale`, `v_scale`, `pooled`. `row_base` es 0 en una imagen completa y la
   fila base del delta en un segmento.
 - `Checkpoint`: `ids`, `imgs`, `gdn`, `ple`, `tails`, `dead`, `block_pos`,
-  `used`.
+  `used`, `shared`. `shared=true` marca un prefijo **compartido por más de una
+  conversación** (el fin del system prompt, un documento del que cuelgan muchas
+  preguntas): al guardar, la biblioteca prefiere esa frontera a un checkpoint más
+  profundo que solo sirve a la conversación que lo generó. Es una marca de
+  ejecución, como el `pin` del motor: **no se escribe en disco**; lo que queda es la
+  frontera que eligió. Una entrada sigue guardando **una sola** frontera; tener un
+  conjunto acotado es el paso siguiente (`docs/PREFIX-REUSE.md`, P1-b).
+  Comportamiento fijado por test: `kv_journal_prefix_test`.
 - `Snapshot`: `geometry` (18 enteros), `layer_lo`, `layer_hi`, `live`
   (checkpoint más reciente), `checkpoints`, `kv` (capas principales y luego la
   de borrador), `cvec`, y `stage_images` (stages adicionales escritos como
@@ -89,12 +96,15 @@ struct Options {
   en extensión. Rechaza si la cadena ya tiene 32 segmentos, si los deltas
   superan la mitad de la base, si la reserva no cabe o si la entrada no es
   extensible.
-- `best(ids, imgs, cvec) -> Match{serial, tokens, live}`: prefijo más largo
-  cacheado; `live` indica si viene del estado vivo o de un checkpoint.
-  Requiere que `ids` sea estrictamente más largo que el prefijo cacheado.
-   (Comprobado por sonda propia el 27-12 en el test de lectura cruzada: una
-   consulta de longitud exactamente igual al prefijo guardado no matchea;
-   `find(serial)` sí la encuentra.)
+- `best(ids, imgs, cvec) -> Match{serial, tokens, live}`: prefijo más largo cacheado;
+  `live` indica si viene del estado vivo o de un checkpoint. Recorre el estado vivo
+  **y** los checkpoints guardados de cada entrada y se queda con la coincidencia más
+  larga (`conversation_disk.hpp:125-141`). El estado vivo exige que `ids` sea
+  estrictamente más largo que su prefijo; un checkpoint guardado más corto sí puede
+  casar con una consulta de la misma longitud que el vivo. Sondeado el 27-12
+  (`/tmp/opencode/kvj-prefix-probe.cpp`): una consulta igual al prefijo vivo matchea
+  contra el checkpoint de 16; si la entrada solo guarda la frontera 16, una consulta que
+  comparte 8 no matchea. Qué fronteras se guardan: `docs/PREFIX-REUSE.md`.
   `cvec` **debe coincidir** con el `Snapshot.cvec` con que se guardó la entrada
   (`true` por defecto): con la bandera contraria nunca matchea, ni en el mismo
   proceso ni tras reopen. Es el gate `e.cvec != cvec` de la capa de disco.

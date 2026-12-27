@@ -94,12 +94,24 @@ mecanismo salvó una petición tras un autoaborto del motor (watchdog) a 88k:
 - **El motor restaura primero desde su RAM aparcada**: con el proceso vivo, el
   journal no interviene (sin una sola línea suya en el log) y el coste es el mismo
   que recalcular. Su valor aparece solo donde la RAM se pierde: reinicio o crash.
-- **El match es todo-o-nada sobre el prefijo completo** (`conversation_prefix`):
-  una entrada sirve a un prompt que la contenga íntegra y como prefijo exacto; no
-  hay coincidencia parcial. Dos conversaciones distintas que comparten un prefijo
-  largo no se sirven mutuamente entradas más largas que su divergencia. Con
-  segmentos de cadena (v2) cada frontera es un checkpoint consultable: es lo que
-  convertiría el reuso de prefijos compartidos en algo práctico (véase hallazgo 4).
+- **El reuso de prefijos existe, pero con UNA sola frontera por entrada** (corregido
+  27-12 con sonda; lo de «todo-o-nada» no era el mecanismo): `conversation_prefix`
+  (`src/internal/core/conversation_cache.hpp:434`) compara los ids de **cada checkpoint
+  guardado** contra los primeros `n` tokens de la consulta, y `best()`
+  (`src/internal/core/conversation_disk.hpp:125-141`) recorre el estado vivo **y** los
+  checkpoints de la entrada eligiendo la coincidencia más larga. O sea: el match es
+  parcial y cruza conversaciones distintas — con la condición de que la entrada guarde
+  una frontera ahí. Y solo guarda una: `session_checkpoints_to_save`
+  (`src/conversation_file.cpp:1247`) conserva el checkpoint más profundo (o el más
+  profundo «pinned») y `store()` (`src/internal/core/conversation_disk.hpp:233`)
+  emplaza ese único. Por eso el reuso entre sesiones nuevas es escaso en la práctica.
+  Sonda directa (`/tmp/opencode/kvj-prefix-probe.cpp`, 27-12): entrada de 24 tokens con
+  checkpoints en 8 y 16 → consulta que comparte 16 y luego diverge = `tokens=16` (sí hay
+  reuso entre conversaciones distintas); consulta que comparte 8 = 0 (en disco solo quedó
+  la frontera 16); comparte 12 = 0 (no hay frontera en 12); consulta de longitud igual al
+  prefijo vivo = match contra la frontera 16 (el estado vivo exige consulta estrictamente
+  más larga). Lo pendiente son las **fronteras guardadas**, no el matcher: ver
+  `docs/PREFIX-REUSE.md`.
 
 El tamaño por token no es constante: 25,7 KB/token en la entrada de 79.388 frente a
 33,8 en la de 38.330 (misma máquina, misma cuantización). La cota honesta para
@@ -149,12 +161,20 @@ reintentó en bucle.
     test `kv_journal_chain_api_test`; el cableado del ejercicio la usa y su prueba
     `WHOLE-OK v1 entry (empty chain) loads from its stage files` la cubre. El revisor
     externo retiró este hallazgo (27-12).
- 4b. **ABIERTO — reutilización de prefijos compartidos** (problema DISTINTO del
-    anterior): el match de `best()` es todo-o-nada sobre el prefijo completo
-    (`conversation_prefix`), así que las fronteras finas de la cadena son lo único
-    que haría reutilizable un prefijo compartido entre conversaciones distintas; con
-    entradas completas el reuso entre sesiones nuevas es imposible por construcción.
-    Pendiente P1: fronteras de checkpoint más finas.
+ 4b. **ABIERTO — pocas fronteras de checkpoint guardadas por entrada** (problema
+    DISTINTO del anterior, y con un mecanismo distinto del que escribí aquí por la
+    mañana): el matcher sí hace coincidencia parcial de prefijo y sí cruza
+    conversaciones distintas, pero la entrada guarda **un solo** checkpoint
+    (`conversation_file.cpp:1247` + `conversation_disk.hpp:233`), así que solo existe
+    una frontera donde reutilizar. Y la frontera que importa se descarta: el motor marca su
+    prefijo compartido (raíz del system prompt, o `pin=N`) y la ruta de ficheros de sesión
+    la prefiere al persistir (`conversation_file.cpp:1247-1262`), pero la ruta del journal
+    elige el más profundo ignorando el pin (`conversation_disk.hpp:542-546`); sondeado con
+    una raíz `pinned` de 16 + un periódico de 38, en disco queda 38 y un chat nuevo que
+    comparte 16 hace `tokens=0`. Sonda y diseño en `docs/PREFIX-REUSE.md`: P1-a respetar el
+    pin (sin cambio de formato) y P1-b guardar hasta `k` fronteras como longitudes (los ids
+    de esas fronteras son prefijos de `live.ids`, que el índice ya guarda: coste
+    `O(#fronteras)`, no `O(#fronteras × longitud)`). Pendiente P1.
 5. **Cota de tamaño por entrada**: la escala real de un bloque medida en la fase 9
    es un RANGO, no un número: 25,7–33,8 KB/token con la caché KV cuantizada a int8
    de esa máquina (38.330 tokens → 1,29 GB; 79.388 tokens → 2,04 GB). El integrador
@@ -195,5 +215,6 @@ remoto ajeno); lanzar `ab/run-strata-kvj-ab.sh`; comprobar en el log del engine
 `grep -nE "kv-journal wiring|parked |restored |stall report"`. La evidencia de disco
 de la fase 9 (entradas de 1,29/2,04/1,19 GB) se conserva a propósito en el
 directorio del ejercicio. Las comprobaciones del día 2 sobre el fuente del paquete:
-`conversation_prefix` (semántica de match) en `include/strata/core/conversation_cache.hpp`;
+`conversation_prefix` (semántica de match) en `include/strata/core/conversation_cache.hpp`
+(ruta de entonces; hoy `src/internal/core/conversation_cache.hpp`);
 descartes de apertura en `conversation_disk.hpp` y `conversation_disk_index.hpp`.

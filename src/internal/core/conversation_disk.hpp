@@ -540,9 +540,10 @@ private:
     static constexpr size_t journal_max_segments = 32;                  // compact at 33
     static constexpr int64_t journal_page = 4;                          // one KV page = qsa_real_shapes().page_size
     static const ConversationCheckpoint* session_checkpoint(const std::vector<ConversationCheckpoint>& checks) {
-        const ConversationCheckpoint* cp = nullptr;
-        for (const auto& c : checks) if (!cp || c.ids.size() > cp->ids.size()) cp = &c;
-        return cp;
+        // Same policy as the session-file path: with a pinned shared prefix in the chain, that
+        // is the boundary the next conversations want, and a deeper periodic checkpoint past it
+        // belongs to one conversation only. Without a pin this is the deepest, as before.
+        return session_deepest_checkpoint(checks);
     }
     void close() noexcept {
         entries_.clear();
