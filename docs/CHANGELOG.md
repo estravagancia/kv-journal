@@ -361,3 +361,18 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
   producción residente ~2,8 GB/s en
   `docs/measurements/2026-12-27-store-large-image-production-resident.txt`.
   `backup` (USB) empujado a `01f1ad8`.
+
+### Fase 9 del ejercicio de integración: A/B de restauración cerrado en verde
+
+- Con el paquete `332591c` instalado y el motor del ancla re-enlazado con el wiring
+  (fix de entorno `libxml2.so.2` en el espacio del ejercicio), el ciclo completo
+  quedó probado en ventana limpia con modelo real: `parked 79818 tokens in 13041.3 ms`
+  (1.809.908.384 B, ≈22,7 KB/token) → proceso nuevo `restored 79818 tokens from the
+  journal in 0.0 ms` + `(live) in 72.5 ms` → `prompt 79839 = 79818 reused + 21 read
+  in 2751 ms`.
+- Atribución del cuelgue de ~150k: dos sondas (2048 rechaza el aparcado; 4096 lo
+  escribe y el proceso llega a ~60,3–60,7 GiB sobre 62 GiB → watchdog del motor).
+  La cota es la RAM del sistema, no la ruta del journal. Detalle y evidencia cruda:
+  §15 de `WIRING-DESIGN.md` y sección «Cierre de fase 9» de `RESULT.md` (espacio del
+  ejercicio, fuera de este repo); `docs/INTEGRATION-EXERCISE.md` (+ `.en`)
+  actualizados.

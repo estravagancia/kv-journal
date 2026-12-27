@@ -24,7 +24,7 @@ the usual auditable pointers.
 | Measurement | incremental chain vs whole image per turn | table below |
 | Portability | repeat adapter+flow against `v0.2.44` | `ConversationKv` block identical between anchors; adapter unchanged; `KVJ-FLOW-OK` |
 | Wiring+smoke | the wiring module (`STRATA_KVJ_WIRING=ON`, optional) hooks the package into the anchor's real open/save/load path and the HIP binary works across processes | run1 `parked 82 tokens in 73.8 ms`, journal writes 119,350,312 B; run2 in a fresh process `restored 82 tokens from the journal`, prompt `84 = 82 reused + 2 read`; `kvj_wire_test` `WIRE-OK` |
-| Live use (functionally closed) | the wired anchor runs as real production; the park→disk→restart→restore cycle happens under normal use, and a 79,388-token entry was restored after a process restart and after an engine crash | numbers below (§13 of the exercise space); one hang while parking ~150k still to attribute |
+| Live use (closed) | the wired anchor runs as real production; the park→disk→restart→restore cycle happens under normal use, and a 79,388-token entry was restored after a process restart and after an engine crash; the controlled A/B was closed green at 79,818 tokens with the current version (numbers below, §15 of the exercise space) | numbers below (§13 and §15 of the exercise space); the ~150k park hang was attributed to system RAM |
 
 ## Measurements (clean window; synthetic geometry as in `measurements/2026-12-26-chain-restore.txt`; persistence ≠ inference, no model)
 
@@ -60,10 +60,22 @@ library's.
 | On disk (package format, complete v1 entry) | `namespaces/<ns>/persistent/1/stage-0.bin` 1,294,232,816 B + `index.bin` 305,248 B |
 | New process start, same directory: `restored 38330 tokens from the journal in 0.0 ms` | loaded into the engine's cache `(live) in 39.3–43.0 ms` (585 MB from page cache); repeated across 3 starts |
 | First request after the restart: `prompt 59613 tokens = 59588 reused + 25 read` | the conversation continues without repaying the prefix |
-| Failure found | parking a ~150k-token conversation did not finish in 94 s and the engine aborted itself; cause under study (see finding 5) |
+| Failure found and closed | parking a ~150k-token conversation did not finish in 94 s and the engine aborted itself; attributed to system RAM (60.3–60.7 GiB resident on a 62 GiB machine), not to the journal path: with `conversation-cache-mib 3072` and a reduced footprint the full cycle works at 79,818 tokens (see §15 of the exercise space) |
 
 Verified in the engine's source: parking happens on eviction (a new request
 replacing the conversation, or eviction at a cap), not when stopping the server.
+
+Controlled A/B closed (27-12 evening, clean window with package `332591c` installed
+and the binary relinked with the wiring; fixed 292,867-character prompt):
+`parked 79818 tokens in 13041.3 ms; bytes=1809908384` (≈22.7 KB/token) → new
+process: `restored 79818 tokens from the journal in 0.0 ms` and `(live) in 72.5 ms`
+→ next request: `prompt 79839 tokens = 79818 reused + 21 read in 2751 ms`. The two
+probes that attribute the ~150k hang: at a 2048 MiB budget the engine refuses the
+park (`skip parking: snapshot 2537 MiB exceeds available budget`) and does not crash;
+at 4096 MiB the park is written (`parked 120031 tokens in 41147.0 ms;
+bytes=2660882016`) but the process reaches ~60.3–60.7 GiB resident on a 62 GiB
+machine and the engine's watchdog aborts it. The ceiling is system RAM; the journal
+path is not the bottleneck.
 The restore at a new process start is what turns the journal into persistence
 usable across restarts.
 
@@ -133,11 +145,15 @@ not the library; the package's budget guard consistently refused rather than loo
    quantization and expected context; the library's guard protects the disk, not
    the consumer from a block larger than its own budget. In the live phase the
    anchor engine hung twice trying to park ~150k tokens under a 4096 MiB budget and
-   aborted itself via its watchdog; attribution is open (with the budget raised to
-   8192 MiB a 79,388-token park ran in 3.9 s, which bounds the fault to large
-   sizes, not to the path), and a maximum-length policy for journaled
-   conversations is the honest mitigation meanwhile. This joins finding 3: delta
-   sizing and whole-entry sizing share the same ceiling.
+   aborted itself via its watchdog; **attribution closed 27-12 evening** with two
+   probes: at a 2048 MiB budget the engine refuses the park (`skip parking: snapshot
+   2537 MiB exceeds available budget`) without crashing, and at 4096 MiB the park is
+   written (`parked 120031 tokens in 41147.0 ms`) but the process reaches
+   ~60.3–60.7 GiB resident on a 62 GiB machine and the watchdog aborts it — the
+   ceiling is system RAM, not the journal path (which restored 79,818 tokens in
+   0.0 ms in a cycle closed green). A maximum-length policy for journaled
+   conversations remains the practical mitigation on low-RAM machines. This joins
+   finding 3: delta sizing and whole-entry sizing share the same ceiling.
 
 ## Invasiveness
 

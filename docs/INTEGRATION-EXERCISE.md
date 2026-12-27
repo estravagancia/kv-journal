@@ -24,7 +24,7 @@ resumen auditables con los punteros de siempre.
 | Medidas | cadena incremental vs imagen entera por turno | tabla siguiente |
 | Portabilidad | repetir adaptador+flujo con `v0.2.44` | bloque `ConversationKv` idéntico entre anclas; adaptador sin cambios; `KVJ-FLOW-OK` |
 | Cableado+smoke | el módulo de cableado (`STRATA_KVJ_WIRING=ON`, opcional) engancha el paquete en la ruta real del ancla (open/save/load) y el binario HIP funciona entre procesos | run1 `parked 82 tokens in 73.8 ms` y journal escribe 119.350.312 B; run2 en proceso nuevo `restored 82 tokens from the journal` y prompt `84 = 82 reused + 2 read`; test `kvj_wire_test` `WIRE-OK` |
-| Vida real (funcionalmente cerrada) | el ancla+cableada sirve como producción real; el ciclo aparcado→disco→reinicio→restaurado ocurre con el uso normal, y una entrada de 79.388 tokens se restauró tras reinicio de proceso y tras crash del motor | números abajo (§13 del espacio del ejercicio); queda por atribuir un cuelgue al aparcar ~150k |
+| Vida real (cerrada) | el ancla+cableada sirve como producción real; el ciclo aparcado→disco→reinicio→restaurado ocurre con el uso normal, y una entrada de 79.388 tokens se restauró tras reinicio de proceso y tras crash del motor; el A/B controlado quedó cerrado en verde a 79.818 tokens con la versión actual (números abajo, §15 del espacio del ejercicio) | números abajo (§13 y §15 del espacio del ejercicio); el cuelgue al aparcar ~150k quedó atribuido a la RAM del sistema |
 
 ## Medidas (ventana limpia; geometría sintética como `measurements/2026-12-26-chain-restore.txt`; persistencia ≠ inferencia, sin modelo)
 
@@ -60,10 +60,22 @@ biblioteca aislada.
 | En disco (formato del paquete, entrada v1 completa) | `namespaces/<ns>/persistent/1/stage-0.bin` 1.294.232.816 B + `index.bin` 305.248 B |
 | Arranque de un proceso nuevo, mismo directorio: `restored 38330 tokens from the journal in 0.0 ms` | cargado a la caché del motor `(live) in 39,3–43,0 ms` (585 MB desde página cache); repetido en 3 arranques |
 | Primera petición tras el reinicio: `prompt 59613 tokens = 59588 reused + 25 read` | la conversación continúa sin repagar el prefijo |
-| Fallo encontrado | aparcar una conversación de ~150k tokens no terminó en 94 s y el motor se autoabortó; causa en estudio (ver hallazgo 5) |
+| Fallo encontrado y cerrado | aparcar una conversación de ~150k tokens no terminó en 94 s y el motor se autoabortó; atribuido a la RAM del sistema (60,3–60,7 GiB residentes sobre 62 GiB), no a la ruta del journal: con `conversation-cache-mib 3072` y huella recortada el ciclo completo funciona a 79.818 tokens (ver §15 del espacio del ejercicio) |
 
 Nota verificada en el fuente del motor: el aparcado ocurre al desalojar (petición
 nueva que sustituye a la conversación o desalojo por tope), no al parar el servidor.
+
+Cierre del A/B controlado (27-12 tarde, ventana limpia con el paquete `332591c`
+instalado y el binario re-enlazado con el wiring; prompt fijo de 292.867 chars):
+`parked 79818 tokens in 13041.3 ms; bytes=1809908384` (≈22,7 KB/token) → proceso
+nuevo: `restored 79818 tokens from the journal in 0.0 ms` y `(live) in 72,5 ms` →
+siguiente request: `prompt 79839 tokens = 79818 reused + 21 read in 2751 ms`. Las
+dos sondas que atribuyen el cuelgue de ~150k: con presupuesto 2048 MiB el motor
+rechaza el aparcado (`skip parking: snapshot 2537 MiB exceeds available budget`) y no
+hay crash; con 4096 MiB el aparcado se escribe (`parked 120031 tokens in 41147.0 ms;
+bytes=2660882016`) pero el proceso llega a ~60,3–60,7 GiB residentes en una máquina
+de 62 GiB y el watchdog del motor lo aborta. La cota es la RAM del sistema; la ruta
+del journal no es el cuello.
 La restauración en arranque nuevo es lo que convierte el journal en persistencia
 usable entre reinicios.
 
@@ -138,11 +150,16 @@ reintentó en bucle.
    contexto esperado; el guard de la librería protege el disco, no al consumidor de
    un bloque más grande que su presupuesto. En la fase 9, el motor del ancla se colgó
    dos veces intentando aparcar ~150k tokens bajo presupuesto 4096 MiB y se autoabortó
-   por su watchdog; la atribución sigue abierta (el presupuesto ampliado a 8192 y un
-   aparcado de 79.388 tokens en 3,9 s lo dejan acotado al tamaño grande, no a la
-   ruta), y una política de longitud máxima de conversación journalizada es la
-   mitigación honesta mientras tanto. Esto se une al hallazgo 3: la política de
-   tamaño de delta y la de entrada completa comparten la misma cota.
+   por su watchdog; **atribución cerrada 27-12 tarde** con dos sondas: con
+   presupuesto 2048 MiB el motor rechaza el aparcado (`skip parking: snapshot 2537 MiB
+   exceeds available budget`) sin crash, y con 4096 MiB el aparcado se escribe
+   (`parked 120031 tokens in 41147.0 ms`) pero el proceso llega a ~60,3–60,7 GiB
+   residentes sobre 62 GiB de la máquina y el watchdog lo aborta — la cota es la RAM
+   del sistema, no la ruta del journal (que restauró 79.818 tokens en 0,0 ms con el
+   ciclo cerrado en verde). Una política de longitud máxima de conversación
+   journalizada sigue siendo la mitigación práctica para máquinas con poca RAM. Esto
+   se une al hallazgo 3: la política de tamaño de delta y la de entrada completa
+   comparten la misma cota.
 
 ## Invasividad
 
