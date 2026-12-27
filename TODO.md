@@ -104,11 +104,17 @@ Publicado en `origin` (github.com/estravagancia/kv-journal) y respaldado en `bac
 
 ### Backlog v0.2 (aceptado como dirección, sin fecha)
 
-- [ ] Bugs con repro mínimo en `.opencode/memory/bugs.md` (sondeados al validar la
-      integración el 27-12, `/tmp/opencode/probe_dbg.cpp`): capa única grande (>4 GiB)
-      pierde la sección KV en silencio sin señal; `best()` devuelve 0 tras reopen con
-      `indexed 1 entries` para entrada sintética 1+1; `layer_hi` incoherente en `store()`
-      no se rechaza.
+- [x] Los 3 candidatos de bug del 27-12: cerrados el mismo día SIN tocar código —
+      ninguno es bug (no reproducible / contrato `cvec` / metadatos opacos sin
+      invariante, sonda con entradas reales del motor: `layer_hi=48` con 13 capas).
+      Quedan fijados como contratos con test (`kv_journal_contracts_test`) y docs en
+      `docs/API.md`; evidencia en `.opencode/memory/bugs.md`.
+
+- [ ] Guía de diseño: memorias de la versión de producción (kv-disk/journal, nov-2026):
+      `~/Strata/.opencode/memory/contexto-index.md` (fila `[deploy:kvdisk]`: régimen LRU
+      a 12.288 MiB, `restored 77944 tok` real en 286,9 ms), `decisiones.md` ADR-038
+      (coste de capa disco aceptado), `notas-forks-upstream.md` (divergencias de la
+      personalizada frente al Strata original, que es el foco de este workspace).
 
 - [ ] `disk_index::write` con estado publicado/durable como `Publisher::publish()`
       (hoy: tras `EIO` de fsync de carpeta la entrada se descarta entera al reabrir

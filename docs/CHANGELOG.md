@@ -3,6 +3,22 @@
 Publicado: `origin` = github.com/estravagancia/kv-journal (tags `v0.1.*`, ver página
 de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
+## 2026-12-27
+
+### Contratos fijados (rama local `v0.2-dev`, sin publicar)
+
+- Los 3 candidatos de bug documentados al validar la integración resultaron no ser
+  bugs (evidencia en `.opencode/memory/bugs.md`): uno no reproducible, otro es el
+  contrato de `cvec` en `best()` (debe coincidir con el `Snapshot.cvec` de guardado),
+  y el tercero no tiene invariante que rechazar — `layer_lo`/`layer_hi` son metadatos
+  opacos que la biblioteca transporta sin contrastar con `kv.size()` (sondeo con
+  entradas reales del motor: rango 0–48 con 13 capas).
+- Test nuevo `kv_journal_contracts_test` fija ambos comportamientos; `docs/API.md`
+  los documenta en `Snapshot` y `best()`. `ctest`: 16/16.
+- Herramienta `tools/store_big_cost.cpp` (medida de `store()` de imagen grande,
+  raw en `docs/measurements/2026-12-27-store-large-image.txt`) añadida al build
+  como `kv_journal_store_big_cost`.
+
 ## 2026-12-26
 
 ### Semilla del repositorio (F0)

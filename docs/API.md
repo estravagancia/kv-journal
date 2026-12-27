@@ -21,6 +21,12 @@ estable: puede cambiar hasta una 1.0 que se anuncie como tal.
   (checkpoint más reciente), `checkpoints`, `kv` (capas principales y luego la
   de borrador), `cvec`, y `stage_images` (stages adicionales escritos como
   ficheros aparte).
+  `layer_lo`/`layer_hi` son metadatos **opacos para la biblioteca**: se escriben
+  y se leen sin contrastarlos con `kv.size()`. Un consumidor puede capturar un
+  subconjunto de capas bajo un rango más ancho (el motor real usa
+  `layer_lo=0, layer_hi=48` con solo 13 capas); la API pública no ofrece
+  validarlos: el motor los contrasta al leer con su `limits.layer_range`
+  (capa interna). Fijado por `kv_journal_contracts_test`.
 - `Identity{model, config}`: identidad de contenido aportada por el
   consumidor. Un fichero o entrada con otra identidad no se usa.
 - `Error{ none, invalid, storage, memory, io }` y `Status{error, published,
@@ -86,6 +92,9 @@ struct Options {
 - `best(ids, imgs, cvec) -> Match{serial, tokens, live}`: prefijo más largo
   cacheado; `live` indica si viene del estado vivo o de un checkpoint.
   Requiere que `ids` sea estrictamente más largo que el prefijo cacheado.
+  `cvec` **debe coincidir** con el `Snapshot.cvec` con que se guardó la entrada
+  (`true` por defecto): con la bandera contraria nunca matchea, ni en el mismo
+  proceso ni tras reopen. Es el gate `e.cvec != cvec` de la capa de disco.
 - `find(serial) -> optional<Entry>`: metadatos, ids vivos, imágenes, si es
   journal (`chain` no vacía), `chain` por stage con `(row_base, cells, bytes)`.
 - `segment_path(serial, stage, index)`: ruta del fichero del segmento

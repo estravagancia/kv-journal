@@ -34,6 +34,7 @@ if(UNIX)
     conversation_persistent_test
     conversation_tiers_test
     session_save_reclaim_test
+    kv_journal_contracts_test
   )
 
   foreach(test_name IN LISTS KV_JOURNAL_TESTS)
