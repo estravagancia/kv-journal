@@ -18,8 +18,11 @@ solo con permiso explícito del usuario.
 | Empaquetado | hecho | `cmake --install` instala cabeceras, `libkv_journal.a`, licencias y paquete CMake `kv_journal` (versión 0.1.0); consumidor externo verificado con `find_package`. |
 | Ejercicio de integración | 1–9 hechas (9 cerrada en verde el 27-12: `parked 79818 tokens in 13.0 s` → `restored … in 0.0 ms` en proceso nuevo → `79818 reused + 21 read in 2.75 s`; el stall de ~150k atribuido a la RAM del sistema) | consumo externo puro sobre Strata limpio v0.2.36/v0.2.44, cableado opcional `STRATA_KVJ_WIRING` en el ancla con smoke entre procesos, y servicio real como producción con ciclo aparcado→journal→reinicio→restaurado→reutilizado. Resumen y medidas en `docs/INTEGRATION-EXERCISE.md` (+ `.en`). Objetivo B (independencia de `strata::core`) abierto como proyecto aparte: **B0 y B1 hechos** (inventario y decisión en `docs/OBJETIVO-B.md`; renombre a
 `kv_journal::{core,kernels,artifact}` con `src/internal/` privado —los headers de
-implementación ya no se instalan— y matriz de lectura cruzada con `v0.1.3` en verde:
-`docs/OBJETIVO-B.md` §6). Pendiente B3 (brazo del ancla sin aislamiento); plan y fases en `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.md`. |
+implementación ya no se instalan— matriz de lectura cruzada con `v0.1.3` en verde y
+**B3 verde**: el brazo del ancla compilado contra esta rama **sin** el aislamiento
+`-Dstrata=kvjpkg_strata` restaura datos reales escritos por la librería anterior
+(`79818 = 79811 reused + 7 read in 2575 ms`): la colisión con el motor está muerta.
+Registro completo en `docs/OBJETIVO-B.md` §6; plan y fases en `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.md`. |
 
 ## Pruebas
 

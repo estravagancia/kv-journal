@@ -22,8 +22,16 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 - `docs/OBJETIVO-B.md` §6 registra el estado; `NOTICE.md` y `docs/PROVENANCE.md`
   actualizan rutas y el método de re-auditoría tras el renombre; `docs/API.md` anota
   por sonda propia que `best()` exige consulta estrictamente más larga que el prefijo.
-- Sin cambios de comportamiento: `ctest` 17/17. Pendiente B3 (brazo del ancla sin el
-  aislamiento `-Dstrata=kvjpkg_strata`).
+- Sin cambios de comportamiento: `ctest` 17/17.
+- **B3 (prueba de valor, 27-12 ventana limpia 14:28)**: el brazo del ancla `v0.2.36`
+  cableado compilado contra esta rama **sin** `-Dstrata=kvjpkg_strata` ni
+  `-fvisibility=hidden` queda verde: `kvj_wire_test` sin aislar (con `v0.1.3` sin
+  aislar dava segfault), `pass1` restaura 79811 tokens escritos por la librería anterior
+  (`79818 = 79811 reused + 7 read in 2575 ms`) y `pass2` tras reinicio
+  (`79839 = 79818 reused + 21 read in 2152 ms`), sin ninguna firma de fallo en el log.
+  La colisión de encabezados con el motor está muerta para un consumidor real.
+  Evidencia: `~/kv-journal-strata-integration/RESULT.md` §«Objetivo B / B3» y
+  `WIRING-DESIGN.md` §17 (fuera de este repo).
 
 ### Contratos fijados (rama local `v0.2-dev`, sin publicar)
 

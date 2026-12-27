@@ -93,6 +93,8 @@ comportamiento.
 
 ## 4. Criterios de aceptación (B1–B3)
 
+(Los cuatro criterios están verificados 27-12; el registro con sondas está en §6.)
+
 1. `grep -rn 'strata::core\|include/strata' include src tools examples` → 0.
 2. `ctest` completo verde (hoy 17/17) sin cambiar aserciones.
 3. Compatibilidad de formato: test que escribe con el paquete publicado (`v0.1.3` o
@@ -141,6 +143,20 @@ comportamiento.
   más larga que el prefijo (`docs/API.md:94`); mi primera versión del test la violó y
   `best()` no devolvió nada aunque `find()` sí. Lo confirmé por sonda y añadí la nota
   en `docs/API.md` (la doc ya lo decía; el error fue del test).
-- **Pendiente B3**: re-enlazar el brazo del ancla contra el prefijo B sin
-  `-Dstrata=kvjpkg_strata -fvisibility=hidden` (compilación HIP = ventana limpia) y
-  repetir `kvj_wire_test` + el ciclo pass1/pass2 sobre `ab/journal`.
+- **B3 — brazo real sin aislamiento (HECHO 27-12, ventana limpia 14:28)**: el mismo
+  ancla `v0.2.36` cableada compilada contra la rama renombrada **sin**
+  `-Dstrata=kvjpkg_strata` ni `-fvisibility=hidden` (knob nuevo en el ejercicio:
+  `STRATA_KVJ_NO_ISOLATION=ON`; build `strata/engine/build/hip-noiso`, config
+  `ab/strata-kvj-ab-noiso.json`, log `ab/engine-noiso.log`). Sonda previa: 0
+  coincidencias de las dos flags en `build.ninja`. Resultado: build HIP `rc=0`;
+  `kvj_wire_test` sin aislar `WIRE-OK`/`LOAD-OK` (con `v0.1.3` sin aislar: segfault);
+  `pass1` restauró 79811 tokens **escritos por la librería anterior**
+  (`restored … in 0.0 ms`, `(checkpoint) in 74.0 ms`, `79818 = 79811 reused + 7 read
+  in 2575 ms`); tras reinicio `pass2` `restored 79818 tokens … in 0.0 ms` → `(live)
+  in 71.4 ms` → `79839 = 79818 reused + 21 read in 2152 ms`; 237 líneas de log sin
+  ninguna firma de fallo. El `park` de `pass1` no reescribió ficheros porque
+  `contains()` ya tenía esa conversación (`conversation_disk.hpp:212`, `:162`) — por
+  eso la escritura de la rama B a escala de modelo la cubre la matriz de hashes
+  idénticos de arriba, no este `park`. Evidencia y detalle en
+  `~/kv-journal-strata-integration/RESULT.md` (§«Objetivo B / B3») y
+  `WIRING-DESIGN.md` §17. **La colisión está muerta para un consumidor real.**

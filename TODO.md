@@ -172,9 +172,12 @@ Plan completo: `~/.opencode/plan/2026-12-27-kv-journal-cierre-v0.2-y-objetivo-B.
       (`total=cf75faddb2292c28`); `strsess_header_check.py` OK sobre las 8 entradas v1
       reales del journal del ejercicio. Scratch: `/tmp/opencode/kvj-xver/` (fixture y
       programas; si se quiere conservar, mover a `tools/` como test formal).
-- [ ] Fase 12 B3 — prueba de valor: re-enlazar el brazo del ancla contra el prefijo B
-      **sin** `-Dstrata=kvjpkg_strata -fvisibility=hidden`, `kvj_wire_test` en verde y
-      ciclo pass1/pass2 otra vez (compilación HIP → ventana limpia).
+- [x] Fase 12 B3 — prueba de valor: **HECHA 27-12** (ventana limpia 14:28). El brazo del
+      ancla compilado contra la rama renombrada SIN aislamiento: `kvj_wire_test` verde
+      sin aislar (antes: segfault), `pass1` restauró 79811 tokens escritos por la
+      librería anterior (`79818 = 79811 reused + 7 read in 2575 ms`) y `pass2` tras
+      reinicio `79839 = 79818 reused + 21 read in 2152 ms`. La colisión está muerta.
+      Evidencia: `~/kv-journal-strata-integration/RESULT.md` §B3, `WIRING-DESIGN.md` §17.
 - [ ] Prueba a 120k+ en una máquina con más RAM (acotada aquí por 62 GiB; la cota y la
       política de longitud máxima quedan documentadas en `docs/INTEGRATION-EXERCISE.md`).
 
