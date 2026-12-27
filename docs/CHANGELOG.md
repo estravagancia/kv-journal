@@ -5,6 +5,36 @@ de tags); respaldo en `backup` (bare del USB). Fechas 2026.
 
 ## 2026-12-27
 
+### Publicación `v0.2.0` (etiqueta anotada; cambio roto solo en lo interno, ninguno en la API pública)
+
+Qué incluye respecto a `v0.1.3`:
+
+- **Objetivo B (cambio roto, interno)**: las 15 cabeceras vendidas pasan de
+  `include/strata/**` a `src/internal/**` y sus namespaces de `strata::{core,kernels,
+  artifact}` a `kv_journal::{core,kernels,artifact}`. Los headers de implementación
+  **dejaron de instalarse**: el paquete publica un solo header,
+  `include/kv_journal/kv_journal.hpp`. La API pública no cambia (ya era `namespace
+  kv_journal` con pimpl y sin includes internos): un consumidor que solo use
+  `kv_journal::` no toca nada; quien compilaba con el truco de aislamiento
+  `-Dstrata=… -fvisibility=hidden` puede **quitarlo** (verificado: el brazo del ancla
+  restaura datos reales escritos por la versión anterior sin ese truco).
+- **API de cadena de lectura**: `read_chain`/`merged_chain` (tratan igual entradas v1 y
+  v2; `to_rows` recorta filas enteras), con `kv_journal_chain_api_test`.
+- **Endurecimiento del índice y recuperación**: índice publicado/durable
+  (`disk_index::write_status`/`WriteStatus`); `recover()` conserva en disco las entradas
+  de otra compatibilidad en vez de borrarlas; manifiesto durable `KVJPMAN1` +
+  `recover_staging()` para transferencias asíncronas interrumpidas.
+- **Contratos y guías**: `docs/PRODUCTION-GUIDE.md`, `docs/STRSESS-FORMAT.md`,
+  `docs/IDENTITY-SPEC.md`; contratos de `best()`/`cvec`/rango de capas fijados por test.
+- **Formato en disco sin cambios**: `STRSESS` v1/v2 byte a byte, verificado con matriz
+  cruzada `v0.1.3` ↔ `v0.2.0` en las cuatro direcciones (hashes idénticos de todos los
+  ficheros) y con el lector independiente `tools/strsess_header_check.py` sobre entradas
+  reales de 1,19–2,74 GB.
+
+Pendiente declarado en la publicación: la **validación por una máquina/persona ajena**
+(`bash tools/external-check.sh`, `docs/EXTERNAL-TEST.md`) sigue abierta; el auto-sondeo
+propio está en verde pero no la sustituye.
+
 ### Objetivo B (B1): renombre de la implementación heredada y headers privados
 
 - Las 15 cabeceras vendidas pasan de `include/strata/**` a `src/internal/**` y los
